@@ -1,18 +1,19 @@
 package istad.ha.iamservice.infrastructure.config;
 
-import com.nimbusds.jose.jwk.RSAKey;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.util.UUID;
+
 import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.FileAlreadyExistsException;
-import java.nio.file.attribute.PosixFilePermissions;
-import java.security.KeyPairGenerator;
-import java.security.interfaces.RSAPublicKey;
-import java.security.interfaces.RSAPrivateKey;
-import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,10 +37,12 @@ public class SigningKeyConfig {
             try {
                 Files.createFile(file, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
                 Files.writeString(file, key.toJSONString());
-            } catch (FileAlreadyExistsException ignored) { }
+            } catch (FileAlreadyExistsException ignored) {
+            }
         }
         var key = RSAKey.parse(Files.readString(file));
-        if (!key.isPrivate() || key.getKeyID() == null) throw new IllegalStateException("Signing key must contain a private RSA key and key ID");
+        if (!key.isPrivate() || key.getKeyID() == null)
+            throw new IllegalStateException("Signing key must contain a private RSA key and key ID");
         return key;
     }
 }

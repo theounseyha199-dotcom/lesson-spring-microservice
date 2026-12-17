@@ -1,5 +1,9 @@
 package istad.ha.iamservice.web.config;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.resolve.DirectoryCodeResolver;
@@ -7,10 +11,6 @@ import gg.jte.springframework.boot.autoconfigure.JteProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
 
 @Configuration
 @EnableConfigurationProperties(JteProperties.class)

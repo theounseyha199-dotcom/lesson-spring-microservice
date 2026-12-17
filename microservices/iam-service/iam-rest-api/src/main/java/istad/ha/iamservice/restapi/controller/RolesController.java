@@ -1,18 +1,23 @@
 package istad.ha.iamservice.restapi.controller;
 
+import java.util.*;
+
+import jakarta.validation.Valid;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
 import istad.ha.iamservice.application.command.*;
 import istad.ha.iamservice.application.query.*;
 import istad.ha.iamservice.application.result.*;
 import istad.ha.iamservice.application.usecase.*;
 import istad.ha.iamservice.restapi.dto.*;
-import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import java.util.*;
 
 @RestController
 @RequestMapping("/api/roles")
+@RequiredArgsConstructor
 public class RolesController {
     private final CreateRoleUseCase createRoleUseCase;
     private final ListRolesUseCase listRolesUseCase;
@@ -23,26 +28,7 @@ public class RolesController {
     private final DeactivateRoleUseCase deactivateRoleUseCase;
     private final AssignPermissionsToRoleUseCase assignPermissionsToRoleUseCase;
     private final RevokePermissionFromRoleUseCase revokePermissionFromRoleUseCase;
-    public RolesController(
-            CreateRoleUseCase createRoleUseCase,
-            ListRolesUseCase listRolesUseCase,
-            GetRoleUseCase getRoleUseCase,
-            UpdateRoleUseCase updateRoleUseCase,
-            DeleteRoleUseCase deleteRoleUseCase,
-            ActivateRoleUseCase activateRoleUseCase,
-            DeactivateRoleUseCase deactivateRoleUseCase,
-            AssignPermissionsToRoleUseCase assignPermissionsToRoleUseCase,
-            RevokePermissionFromRoleUseCase revokePermissionFromRoleUseCase) {
-        this.createRoleUseCase = createRoleUseCase;
-        this.listRolesUseCase = listRolesUseCase;
-        this.getRoleUseCase = getRoleUseCase;
-        this.updateRoleUseCase = updateRoleUseCase;
-        this.deleteRoleUseCase = deleteRoleUseCase;
-        this.activateRoleUseCase = activateRoleUseCase;
-        this.deactivateRoleUseCase = deactivateRoleUseCase;
-        this.assignPermissionsToRoleUseCase = assignPermissionsToRoleUseCase;
-        this.revokePermissionFromRoleUseCase = revokePermissionFromRoleUseCase;
-    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('role:create')")
     @ResponseStatus(HttpStatus.CREATED)
@@ -52,11 +38,11 @@ public class RolesController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('role:read')")
-    public PageResult<RoleSummary> list(@RequestParam(name="page", defaultValue="0") int page,
-            @RequestParam(name="size", defaultValue="20") int size,
-            @RequestParam(name="sort", defaultValue="createdAt,desc") String sort,
-            @RequestParam(name="search", required=false) String search,
-            @RequestParam(name="active", required=false) Boolean active) {
+    public PageResult<RoleSummary> list(@RequestParam(name = "page", defaultValue = "0") int page,
+                                        @RequestParam(name = "size", defaultValue = "20") int size,
+                                        @RequestParam(name = "sort", defaultValue = "createdAt,desc") String sort,
+                                        @RequestParam(name = "search", required = false) String search,
+                                        @RequestParam(name = "active", required = false) Boolean active) {
         return listRolesUseCase.execute(new RoleFilterQuery(page, size, sort, search, active));
     }
 
@@ -103,8 +89,8 @@ public class RolesController {
     @PreAuthorize("hasAuthority('role:assign')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revokePermission(@PathVariable("uuid") UUID uuid,
-            @PathVariable("permissionUuid") UUID permissionUuid,
-            @Valid @RequestBody Requests.Revoke request) {
+                                 @PathVariable("permissionUuid") UUID permissionUuid,
+                                 @Valid @RequestBody Requests.Revoke request) {
         revokePermissionFromRoleUseCase.execute(uuid, permissionUuid, request.reason());
     }
 

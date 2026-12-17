@@ -1,0 +1,15 @@
+{
+  "name": "mongodb-order-items-sink",
+  "config": {
+    "connector.class": "io.debezium.connector.mongodb.sink.MongoDbSinkConnector",
+    "tasks.max": "1",
+    "topics": "cdc_order.public.order_items",
+    "mongodb.connection.string": "mongodb://mongodb:27017",
+    "sink.database": "istad_order_cdc",
+    "collection.name.format": "order_items",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "true",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "true"
+  }
+}

@@ -1,23 +1,26 @@
 package istad.ha.iamservice.infrastructure.config;
 
-import istad.ha.iamservice.application.exception.ApplicationException;
-import istad.ha.iamservice.application.result.UserResult;
-import istad.ha.iamservice.application.usecase.GetUserAuthoritiesUseCase;
-import istad.ha.iamservice.application.usecase.GetUserUseCase;
-import istad.ha.iamservice.infrastructure.security.IamUserPrincipal;
+import java.util.*;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.core.oidc.endpoint.OidcParameterNames;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.token.*;
-import java.util.*;
+
+import istad.ha.iamservice.application.exception.ApplicationException;
+import istad.ha.iamservice.application.result.UserResult;
+import istad.ha.iamservice.application.usecase.GetUserAuthoritiesUseCase;
+import istad.ha.iamservice.application.usecase.GetUserUseCase;
+import istad.ha.iamservice.infrastructure.properties.TokenAudienceProperties;
+import istad.ha.iamservice.infrastructure.security.IamUserPrincipal;
 
 @Configuration(proxyBeanMethods = false)
 public class TokenConfig {
     @Bean
     public OAuth2TokenCustomizer<JwtEncodingContext> jwtCustomizer(GetUserUseCase users,
-            GetUserAuthoritiesUseCase authorities) {
+                                                                   GetUserAuthoritiesUseCase authorities, TokenAudienceProperties tokenProperties) {
         return context -> {
             boolean accessToken = OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType());
             boolean idToken = OidcParameterNames.ID_TOKEN.equals(context.getTokenType().getValue());
@@ -31,7 +34,8 @@ public class TokenConfig {
                     if (!"not_found".equals(ex.code())) throw ex;
                     throw unavailable();
                 }
-                if (!user.enabled() || !user.accountNonExpired() || !user.accountNonLocked() || !user.credentialsNonExpired()) throw unavailable();
+                if (!user.enabled() || !user.accountNonExpired() || !user.accountNonLocked() || !user.credentialsNonExpired())
+                    throw unavailable();
                 context.getClaims().subject(user.uuid().toString());
                 if (accessToken) {
                     // Re-evaluate grants on issuance/refresh, rather than trusting stale session authorities.
@@ -43,10 +47,11 @@ public class TokenConfig {
                 if (idToken) addOidcClaims(context, user);
             }
             if (accessToken && context.getRegisteredClient() != null) {
-                if ("order-service".equals(context.getRegisteredClient().getClientId())) {
-                    context.getClaims().audience(new ArrayList<>(List.of("customer-service")));
-                } else if (context.getAuthorizedScopes().contains("api.read") || context.getAuthorizedScopes().contains("api.write")) {
-                    context.getClaims().audience(new ArrayList<>(List.of("order-service")));
+                for (var rule : tokenProperties.audienceRules()) {
+                    if (rule.matches(context.getRegisteredClient().getClientId(), context.getAuthorizedScopes())) {
+                        context.getClaims().audience(new ArrayList<>(rule.audiences()));
+                        break;
+                    }
                 }
             }
         };

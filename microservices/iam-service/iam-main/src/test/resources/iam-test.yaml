@@ -1,0 +1,58 @@
+# Isolated test seeds; no workstation credentials.
+app:
+  iam:
+    bootstrap:
+      actor: system
+      users:
+      - username: admin
+        email: admin@istad.co
+        password: test-admin-only
+        given-name: Admin
+        family-name: System
+        roles:
+        - ADMIN
+      - username: user
+        email: user@istad.co
+        password: password
+        given-name: User
+        family-name: Standard
+        roles:
+        - USER
+      - username: theounseyha
+        email: theounseyha@istad.co
+        password: test-owner-only
+        given-name: Seyha
+        family-name: Theoun
+        roles:
+        - ADMIN
+        - USER
+    clients:
+      oidc:
+        id: oidc-client
+        secret: test-secret
+        redirect-uris:
+        - http://127.0.0.1:8080/login/oauth2/code/oidc-client
+        - https://oauth.pstmn.io/v1/browser-callback
+        logout-redirect-uris:
+        - http://127.0.0.1:8080/
+        scopes:
+        - openid
+        - profile
+        - email
+        - phone
+        - address
+      services:
+      - id: client-registrar
+        secret: test-registration-secret
+        scopes:
+        - client.create
+      - id: order-service
+        secret: test-order-secret
+        scopes:
+        - customer.read
+        - customer.write
+      - id: postman-client
+        secret: test-postman-only
+        scopes:
+        - api.read
+        - api.write

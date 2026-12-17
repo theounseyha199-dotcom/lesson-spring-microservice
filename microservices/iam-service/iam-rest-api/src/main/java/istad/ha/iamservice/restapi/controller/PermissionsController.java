@@ -1,18 +1,23 @@
 package istad.ha.iamservice.restapi.controller;
 
+import java.util.*;
+
+import jakarta.validation.Valid;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
 import istad.ha.iamservice.application.command.*;
 import istad.ha.iamservice.application.query.*;
 import istad.ha.iamservice.application.result.*;
 import istad.ha.iamservice.application.usecase.*;
 import istad.ha.iamservice.restapi.dto.*;
-import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import java.util.*;
 
 @RestController
 @RequestMapping("/api/permissions")
+@RequiredArgsConstructor
 public class PermissionsController {
     private final CreatePermissionUseCase createPermissionUseCase;
     private final ListPermissionsUseCase listPermissionsUseCase;
@@ -21,22 +26,7 @@ public class PermissionsController {
     private final DeletePermissionUseCase deletePermissionUseCase;
     private final ActivatePermissionUseCase activatePermissionUseCase;
     private final DeactivatePermissionUseCase deactivatePermissionUseCase;
-    public PermissionsController(
-            CreatePermissionUseCase createPermissionUseCase,
-            ListPermissionsUseCase listPermissionsUseCase,
-            GetPermissionUseCase getPermissionUseCase,
-            UpdatePermissionUseCase updatePermissionUseCase,
-            DeletePermissionUseCase deletePermissionUseCase,
-            ActivatePermissionUseCase activatePermissionUseCase,
-            DeactivatePermissionUseCase deactivatePermissionUseCase) {
-        this.createPermissionUseCase = createPermissionUseCase;
-        this.listPermissionsUseCase = listPermissionsUseCase;
-        this.getPermissionUseCase = getPermissionUseCase;
-        this.updatePermissionUseCase = updatePermissionUseCase;
-        this.deletePermissionUseCase = deletePermissionUseCase;
-        this.activatePermissionUseCase = activatePermissionUseCase;
-        this.deactivatePermissionUseCase = deactivatePermissionUseCase;
-    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('permission:create')")
     @ResponseStatus(HttpStatus.CREATED)
@@ -46,13 +36,13 @@ public class PermissionsController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('permission:read')")
-    public PageResult<PermissionResult> list(@RequestParam(name="page", defaultValue="0") int page,
-            @RequestParam(name="size", defaultValue="20") int size,
-            @RequestParam(name="sort", defaultValue="createdAt,desc") String sort,
-            @RequestParam(name="search", required=false) String search,
-            @RequestParam(name="resource", required=false) String resource,
-            @RequestParam(name="action", required=false) String action,
-            @RequestParam(name="active", required=false) Boolean active) {
+    public PageResult<PermissionResult> list(@RequestParam(name = "page", defaultValue = "0") int page,
+                                             @RequestParam(name = "size", defaultValue = "20") int size,
+                                             @RequestParam(name = "sort", defaultValue = "createdAt,desc") String sort,
+                                             @RequestParam(name = "search", required = false) String search,
+                                             @RequestParam(name = "resource", required = false) String resource,
+                                             @RequestParam(name = "action", required = false) String action,
+                                             @RequestParam(name = "active", required = false) Boolean active) {
         return listPermissionsUseCase.execute(new PermissionFilterQuery(page, size, sort, search, resource, action, active));
     }
 

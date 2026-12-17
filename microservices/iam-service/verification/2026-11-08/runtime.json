@@ -1,0 +1,34 @@
+{
+  "browser": [
+    "Anonymous account routes require sign-in",
+    "English login and four provider buttons",
+    "Khmer language selection persists across pages",
+    "Registration errors preserve safe fields and clear passwords",
+    "Registration completes through the actual browser form",
+    "Invalid local password shows an actionable error",
+    "Local login opens the internal user profile",
+    "Profile field errors render inline",
+    "Profile changes save with native date and select fields",
+    "Stale profile edits show a conflict and reload action",
+    "Password visibility control supports keyboard operation",
+    "Incorrect current password is rejected",
+    "The exact PDF password-change example succeeds",
+    "Linked-account empty state and provider actions render",
+    "Connected-app empty state renders",
+    "Consent cancellation returns access_denied with matching state",
+    "Consent approval issues an authorization-code PKCE token",
+    "Application revocation confirmation supports cancel",
+    "Revoking app access blocks the existing refresh token",
+    "Narrow English and Khmer account pages have no document overflow",
+    "Profile remains usable at 200 percent text zoom",
+    "Reduced-motion and keyboard access preserve account navigation",
+    "Logout ends the session and the changed password works"
+  ],
+  "postman": {
+    "requests": 44,
+    "assertions": 66,
+    "failures": []
+  },
+  "pageErrors": 0,
+  "serverErrors": 0
+}

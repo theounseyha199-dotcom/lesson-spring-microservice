@@ -1,5 +1,6 @@
-# Copy to <repository>/.local/runtime.properties (Git-ignored), or set matching environment variables.
-# Fill every required value; preserve existing seeded secrets unless intentionally rotating separately.
+# Historical environment-variable reference; the current learning setup uses direct application.yaml values.
+# This file is not imported by Spring Boot.
+# This reference is optional and is not required to run the current learning setup.
 IAM_BOOTSTRAP_ADMIN_PASSWORD=
 IAM_BOOTSTRAP_OWNER_PASSWORD=
 IAM_CLIENT_SECRET=
@@ -18,5 +19,19 @@ IAM_TELEGRAM_CLIENT_SECRET=
 ORDER_CLIENT_SECRET=
 
 # Optional: override these with the exact callback registered in each provider console.
-# spring.security.oauth2.client.registration.facebook.redirect-uri=https://YOUR-IAM-ORIGIN/login/oauth2/code/facebook
-# spring.security.oauth2.client.registration.telegram.redirect-uri=https://YOUR-IAM-ORIGIN/login/oauth2/code/telegram
+# IAM_FACEBOOK_REDIRECT_URI=https://YOUR-IAM-ORIGIN/login/oauth2/code/facebook
+# IAM_TELEGRAM_REDIRECT_URI=https://YOUR-IAM-ORIGIN/login/oauth2/code/telegram
+
+# Optional deployment settings. Defaults are declared in application.yaml.
+# IAM_FACEBOOK_REDIRECT_URI=https://YOUR-IAM-ORIGIN/login/oauth2/code/facebook
+# IAM_TELEGRAM_REDIRECT_URI=https://YOUR-IAM-ORIGIN/login/oauth2/code/telegram
+# IAM_BOOTSTRAP_OWNER_USERNAME=owner
+# IAM_BOOTSTRAP_OWNER_EMAIL=owner@example.com
+# IAM_BOOTSTRAP_OWNER_GIVEN_NAME=Owner
+# IAM_BOOTSTRAP_OWNER_FAMILY_NAME=Account
+# IAM_REGISTRATION_CLIENT_ID=client-registrar
+# IAM_ORDER_CLIENT_ID=order-service
+# IAM_POSTMAN_CLIENT_ID=postman-client
+# IAM_CUSTOMER_AUDIENCE=customer-service
+# IAM_ORDER_AUDIENCE=order-service
+# Keep passwords and client secrets in environment variables.

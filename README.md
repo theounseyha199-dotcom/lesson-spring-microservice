@@ -83,7 +83,6 @@ must still be completed to verify the full flow. These readiness checks are not 
 
 ```sh
 ./gradlew -p microservices/iam-service check bootJar
-python3 microservices/iam-service/scripts/audit-delivery.py
 ```
 
 The latest checks passed: H2 181 passed/1 PostgreSQL-only container skipped (182 reported); PostgreSQL 184 passed with no

@@ -1,0 +1,21 @@
+name: istad-cdc
+services:
+  connect:
+    # Reuse the exact image already used by the local Kafka cluster.
+    image: confluentinc/cp-kafka@sha256:edda4e9ae47bc58b71559e99144f4e4e78233666373036311a946f141ed7b3a4
+    container_name: istad-cdc-connect
+    restart: unless-stopped
+    entrypoint: ["connect-distributed", "/run/cdc/worker.properties"]
+    ports:
+      - "127.0.0.1:18083:8083"
+    environment:
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx768m
+    volumes:
+      - ./plugins:/opt/cdc/plugins:ro
+      - ./worker.properties:/run/cdc/worker.properties:ro
+      - ../../.local/cdc/connector.properties:/run/cdc/connector.properties:ro
+    networks:
+      - ite-net
+networks:
+  ite-net:
+    external: true

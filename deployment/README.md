@@ -21,3 +21,10 @@ change. On deployment, inject IAM_DB_PASSWORD through the environment or a prote
 The workstation's .local/runtime.properties is Git-ignored. Never print a fully expanded compose configuration into
 logs containing credentials. `docker compose ... config --quiet` validates the definition without dumping its values.
 The audit validated the configuration without recreating or restarting the running database container.
+
+## PostgreSQL to MongoDB CDC
+
+See [the CDC guide](cdc/README.md) for the configured Debezium/Kafka Connect pipeline
+from `db_order` to the separate MongoDB database `istad_order_cdc`. It mirrors
+orders, items and addresses as separate collections without changing Java code.
+Start or resume it with `bash deployment/cdc/start.sh` from the repository root.

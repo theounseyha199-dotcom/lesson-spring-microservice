@@ -14,6 +14,10 @@ configure(subprojects.findAll { it.path != ':iam-domain' }) {
         annotationProcessor platform('org.springframework.boot:spring-boot-dependencies:4.1.1')
         testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.1.1')
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        if (project.name != 'iam-domain-core') {
+            compileOnly 'org.projectlombok:lombok'
+            annotationProcessor 'org.projectlombok:lombok'
+        }
     }
     tasks.withType(Test).configureEach { useJUnitPlatform() }
 }

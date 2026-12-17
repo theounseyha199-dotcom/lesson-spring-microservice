@@ -1,5 +1,4 @@
 @import istad.ha.iamservice.web.view.Page
-@import java.util.List
 @param Page p
 @param boolean loginError
 @param boolean loggedOut
@@ -24,7 +23,7 @@
 @template.shared.field(p=p, name="password", type="password", autocomplete="current-password", required=true, max=1000)
 <button type="submit">${p.t("login.title")}</button></form>
 <p class="divider">${p.t("login.alternative")}</p><div class="provider-grid">
-@for(String provider : List.of("google", "github", "facebook", "telegram"))
+@for(String provider : p.providers())
 <a class="button secondary" href="${p.url("/oauth2/authorization/"+provider)}">${p.t("login.continueWith", p.t("provider."+provider))}</a>
 @endfor
 </div><p>${p.t("login.noAccount")} <a href="${p.url("/register")}">${p.t("register.title")}</a></p></section>

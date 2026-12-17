@@ -1,15 +1,13 @@
 plugins {
     id 'spring-common-conventions'
+    id 'java-publications'
 
 }
 
-
-repositories {
-    mavenCentral()
-}
 
 dependencies {
-    api libs.springdoc.openapi.starter.webmvc.ui
+    api platform(project(':istad-platform'))
+    api 'org.springdoc:springdoc-openapi-starter-webmvc-ui'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 

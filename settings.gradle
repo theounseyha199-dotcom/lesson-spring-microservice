@@ -1,12 +1,10 @@
+pluginManagement {
+    includeBuild('build-logic')
+}
+
 rootProject.name = 'istad-ite-1'
 
-includeBuild 'istad-common'
-includeBuild 'microservices'
-
-include 'deployment'
-
-
-include 'deployment:mongo'
-include 'deployment:postgres'
-include 'deployment:postgres:init_db'
+includeBuild('microservices') {
+    name = 'microservices-build'
+}
 

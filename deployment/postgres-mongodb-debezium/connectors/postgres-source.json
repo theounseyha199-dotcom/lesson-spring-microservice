@@ -1,0 +1,23 @@
+{
+  "name": "postgres-order-source",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "postgres_demo",
+    "database.dbname": "db_order",
+    "topic.prefix": "cdc_order",
+    "plugin.name": "pgoutput",
+    "slot.name": "db_order_slot",
+    "publication.name": "db_order_publication",
+    "publication.autocreate.mode": "disabled",
+    "table.include.list": "public.orders,public.order_items,public.order_addresses",
+    "snapshot.mode": "initial",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "true",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "true"
+  }
+}

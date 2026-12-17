@@ -72,3 +72,6 @@ docs/screenshots/checkout/*.log
 AGENTS.md
 CLAUDE.md
 .github/copilot-instructions.md
+
+# Local GitHub Packages credentials
+/yes

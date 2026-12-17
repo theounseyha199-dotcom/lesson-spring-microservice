@@ -1,0 +1,11 @@
+apply from: file('../nexus-repositories.gradle')
+
+dependencyResolutionManagement {
+    versionCatalogs {
+        create('libs') {
+            from(files('../gradle/libs.versions.toml'))
+        }
+    }
+}
+
+rootProject.name = 'istad-common-build-logic'

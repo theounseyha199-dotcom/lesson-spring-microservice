@@ -10,7 +10,7 @@
 <body><header class="site-header"><a class="brand" href="${p.url(account ? "/" : "/login")}">ISTAD</a>
 <nav aria-label="${p.t("common.language")}"><a href="${p.languageLink("en")}" lang="en" aria-current="${p.language().equals("en") ? "true" : "false"}">${p.t("common.english")}</a><a href="${p.languageLink("km")}" lang="km" aria-current="${p.language().equals("km") ? "true" : "false"}">${p.t("common.khmer")}</a></nav></header>
 @if(account)
-<nav class="account-nav" aria-label="${p.t("common.home")}"><a href="${p.url("/")}">${p.t("profile.title")}</a><a href="${p.url("/profile/edit")}">${p.t("profile.edit")}</a><a href="${p.url("/profile/password")}">${p.t("profile.password")}</a><a href="${p.url("/profile/accounts")}">${p.t("profile.linkedAccounts")}</a><a href="${p.url("/profile/apps")}">${p.t("profile.apps")}</a><form method="post" action="${p.url("/logout")}">@template.shared.csrf(p=p)<button class="link-button" type="submit">${p.t("common.logout")}</button></form></nav>
+<nav class="account-nav" aria-label="${p.t("common.home")}"><a href="${p.url("/profile/password")}">${p.t("profile.password")}</a><a href="${p.url("/profile/accounts")}">${p.t("profile.linkedAccounts")}</a><a href="${p.url("/profile/apps")}">${p.t("profile.apps")}</a><form method="post" action="${p.url("/logout")}">@template.shared.csrf(p=p)<button class="link-button" type="submit">${p.t("common.logout")}</button></form></nav>
 @endif
 <main class="page ${account ? "account-page" : "auth-page"}">${content}</main>
 </body></html>

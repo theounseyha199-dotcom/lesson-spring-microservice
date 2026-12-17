@@ -5,6 +5,9 @@ plugins {
 dependencies {
 
 }
+
+
+
 ['assemble', 'check', 'build', 'test'].each { taskName ->
     tasks.named(taskName) {
         dependsOn subprojects.collect { project ->

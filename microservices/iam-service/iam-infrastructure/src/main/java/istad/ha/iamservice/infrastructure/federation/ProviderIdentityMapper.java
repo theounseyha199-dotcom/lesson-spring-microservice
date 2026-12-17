@@ -1,27 +1,35 @@
 package istad.ha.iamservice.infrastructure.federation;
 
-import istad.ha.iamservice.application.command.FederatedIdentityCommand;
-import istad.ha.iamservice.domain.model.Provider;
 import java.util.*;
+
 import org.springframework.security.oauth2.core.*;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
 
-/** Invoked only after Spring validates the authorization response and loads the provider user. */
+import istad.ha.iamservice.application.command.FederatedIdentityCommand;
+import istad.ha.iamservice.domain.model.Provider;
+
+/**
+ * Invoked only after Spring validates the authorization response and loads the provider user.
+ */
 @Component
 public final class ProviderIdentityMapper {
     public FederatedIdentityCommand map(String registration, OAuth2User user) {
         Provider provider;
-        try { provider = Provider.valueOf(registration.toUpperCase(Locale.ROOT)); }
-        catch (RuntimeException ex) { throw invalid(); }
+        try {
+            provider = Provider.valueOf(registration.toUpperCase(Locale.ROOT));
+        } catch (RuntimeException ex) {
+            throw invalid();
+        }
         boolean oidc = provider == Provider.GOOGLE || provider == Provider.TELEGRAM;
         if (oidc && !(user instanceof OidcUser)) throw invalid();
         var attributes = user.getAttributes();
         if (oidc) {
             var token = ((OidcUser) user).getIdToken();
             String issuer = token.getIssuer() == null ? "" : token.getIssuer().toString();
-            if (provider == Provider.GOOGLE && !Set.of("https://accounts.google.com", "accounts.google.com").contains(issuer)) throw invalid();
+            if (provider == Provider.GOOGLE && !Set.of("https://accounts.google.com", "accounts.google.com").contains(issuer))
+                throw invalid();
             if (provider == Provider.TELEGRAM && !"https://oauth.telegram.org".equals(issuer)) throw invalid();
             // Use the signed subject, never a user-supplied handle or email.
             if (!Objects.equals(token.getSubject(), text(attributes, "sub"))) throw invalid();
@@ -40,6 +48,7 @@ public final class ProviderIdentityMapper {
                 email != null && oidc && Boolean.TRUE.equals(attributes.get("email_verified")),
                 text(attributes, "name"), username, picture, snapshot(attributes), given, family, locale);
     }
+
     private static Map<String, Object> snapshot(Map<String, Object> attributes) {
         // Persist profile metadata only; exclude protocol tokens, nonces, and arbitrary provider privileges.
         var result = new LinkedHashMap<String, Object>();
@@ -50,11 +59,13 @@ public final class ProviderIdentityMapper {
         }
         return result;
     }
+
     private static String text(Map<String, Object> attributes, String key) {
         Object value = attributes.get(key);
         if (value instanceof Number && key.equals("id")) return value.toString();
         return value instanceof String s && !s.isBlank() ? s : null;
     }
+
     private static OAuth2AuthenticationException invalid() {
         return new OAuth2AuthenticationException(new OAuth2Error("invalid_provider_identity"));
     }

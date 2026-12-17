@@ -24,7 +24,7 @@
 </ul>
 @endif
 <div class="provider-grid">
-@for(String provider : java.util.List.of("google", "github", "facebook", "telegram"))
+@for(String provider : p.providers())
 <form method="post" action="${p.url("/profile/accounts/link/"+provider)}" data-submit>@template.shared.csrf(p=p)<button class="secondary" type="submit">${p.t("accounts.connect",p.t("provider."+provider))}</button></form>
 @endfor
 </div></section>

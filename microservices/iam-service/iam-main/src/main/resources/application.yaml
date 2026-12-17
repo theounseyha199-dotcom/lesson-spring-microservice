@@ -1,10 +1,5 @@
 
 spring:
-  config:
-    import:
-      - optional:file:./.local/runtime.properties
-      - optional:file:../../.local/runtime.properties
-
   application:
     name: iam-service
   security:
@@ -12,7 +7,7 @@ spring:
       client:
         registration:
           github:
-            client-id: ${IAM_GITHUB_CLIENT_ID}
+            client-id: "Ov23lidWepUzSF6RwlGy"
             client-secret: ${IAM_GITHUB_CLIENT_SECRET}
             scope:
               - read:user
@@ -20,7 +15,7 @@ spring:
             authorization-grant-type: authorization_code
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
           google:
-            client-id: ${IAM_GOOGLE_CLIENT_ID}
+            client-id: "363122788499-p7uvjf8ki1lglvuq3qr0ldfcsrln65uq.apps.googleusercontent.com"
             client-secret: ${IAM_GOOGLE_CLIENT_SECRET}
             scope:
               - openid
@@ -29,7 +24,7 @@ spring:
             authorization-grant-type: authorization_code
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
           facebook:
-            client-id: ${IAM_FACEBOOK_CLIENT_ID}
+            client-id: "2608726692909582"
             client-secret: ${IAM_FACEBOOK_CLIENT_SECRET}
             client-authentication-method: client_secret_post
             scope:
@@ -38,7 +33,7 @@ spring:
             redirect-uri: "https://lagging-grouped-bobsled.ngrok-free.dev/login/oauth2/code/facebook"
             client-name: Facebook
           telegram:
-            client-id: ${IAM_TELEGRAM_CLIENT_ID}
+            client-id: "9064632846"
             client-secret: ${IAM_TELEGRAM_CLIENT_SECRET}
             client-authentication-method: client_secret_basic
             scope:
@@ -60,9 +55,12 @@ spring:
             user-name-attribute: sub
 
   datasource:
-    url: ${IAM_DB_URL:jdbc:postgresql://localhost:9543/db_oauth2}
-    username: ${IAM_DB_USER:iteuser}
+    url: "jdbc:postgresql://localhost:9543/db_oauth2"
+    username: "iteuser"
     password: ${IAM_DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
 
   liquibase:
     enabled: true
@@ -71,22 +69,73 @@ spring:
 server:
   # Honor HTTPS forwarded by the local reverse proxy (Tomcat trusted-proxy handling).
   forward-headers-strategy: native
-  port: ${IAM_PORT:9000}
+  port: "9000"
 
 app:
   iam:
-    issuer: ${IAM_ISSUER:http://localhost:${server.port}}
-    signing-key-file: ${IAM_SIGNING_KEY_FILE:./.local/iam-signing-key.json}
+    issuer: "http://localhost:9000"
+    signing-key-file: "./.local/iam-signing-key.json"
     password: ${IAM_PASSWORD}
-    client-id: ${IAM_CLIENT_ID:oidc-client}
+    client-id: "oidc-client"
     client-secret: ${IAM_CLIENT_SECRET}
     postman-client-secret: ${IAM_POSTMAN_CLIENT_SECRET}
     bootstrap-admin-password: ${IAM_BOOTSTRAP_ADMIN_PASSWORD}
     bootstrap-owner-password: ${IAM_BOOTSTRAP_OWNER_PASSWORD}
     registration-client-secret: ${IAM_REGISTRATION_CLIENT_SECRET}
-    redirect-uri: ${IAM_REDIRECT_URI:http://127.0.0.1:8080/login/oauth2/code/oidc-client}
-    postman-redirect-uri: ${IAM_POSTMAN_REDIRECT_URI:https://oauth.pstmn.io/v1/browser-callback}
-    logout-redirect-uri: ${IAM_LOGOUT_REDIRECT_URI:http://127.0.0.1:8080/}
+    redirect-uri: "http://127.0.0.1:8080/login/oauth2/code/oidc-client"
+    postman-redirect-uri: "https://oauth.pstmn.io/v1/browser-callback"
+    logout-redirect-uri: "http://127.0.0.1:8080/"
+
+    registration-client-id: "client-registrar"
+    order-client-id: "order-service"
+    postman-client-id: "postman-client"
+    bootstrap:
+      actor: system
+      users:
+        - username: "admin"
+          email: "admin@istad.co"
+          password: ${IAM_ADMIN_PASSWORD}
+          given-name: "Admin"
+          family-name: "System"
+          roles: [ADMIN]
+        - username: "user"
+          email: "user@istad.co"
+          password: ${IAM_USER_PASSWORD}
+          given-name: "User"
+          family-name: "Standard"
+          roles: [USER]
+        - username: "theounseyha"
+          email: "theounseyha@istad.co"
+          password: ${IAM_OWNER_PASSWORD}
+          given-name: "Seyha"
+          family-name: "Theoun"
+          roles: [ADMIN, USER]
+    clients:
+      oidc:
+        id: "oidc-client"
+        secret: ${IAM_OIDC_SECRET}
+        redirect-uris:
+          - "http://127.0.0.1:8080/login/oauth2/code/oidc-client"
+          - "https://oauth.pstmn.io/v1/browser-callback"
+        logout-redirect-uris:
+          - "http://127.0.0.1:8080/"
+        scopes: [openid, profile, email, phone, address]
+      services:
+        - id: "client-registrar"
+          secret: ${IAM_CUSTOMER_SECRET}
+          scopes: [client.create]
+        - id: "order-service"
+          secret: ${IAM_ORDER_SECRET}
+          scopes: [customer.read, customer.write]
+        - id: "postman-client"
+          secret: ${IAM_POSTMAN_SECRET}
+          scopes: [api.read, api.write]
+    token:
+      audience-rules:
+        - client-id: "order-service"
+          audiences: ["customer-service"]
+        - any-scopes: [api.read, api.write]
+          audiences: ["order-service"]
 
 
 gg:

@@ -1,1 +1,2 @@
-plugins { id 'spring-common-conventions' }
+plugins { id 'spring-common-conventions'
+id 'java-publications'}

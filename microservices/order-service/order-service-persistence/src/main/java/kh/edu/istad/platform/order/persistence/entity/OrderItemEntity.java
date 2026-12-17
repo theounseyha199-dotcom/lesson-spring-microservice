@@ -15,8 +15,6 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 public class OrderItemEntity {
-
-//    private Integer Id;
     @Id
     @Embedded.Nullable
     private OrderItemEntityId orderItemEntityId;
@@ -24,5 +22,4 @@ public class OrderItemEntity {
     private UUID productId;
     private Integer quantity;
     private BigDecimal subTotal;
-//    private UUID orderId;
 }

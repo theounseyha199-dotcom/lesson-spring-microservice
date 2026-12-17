@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Gateway Swagger (Gradle)" type="GradleRunConfiguration" factoryName="Gradle">
+    <ExternalSystemSettings>
+      <option name="externalProjectPath" value="$PROJECT_DIR$/microservices/gateway-server" />
+      <option name="externalSystemIdString" value="GRADLE" />
+      <option name="taskNames"><list><option value="bootRun" /></list></option>
+      <option name="scriptParameters" value="" />
+    </ExternalSystemSettings>
+    <method v="2" />
+  </configuration>
+</component>

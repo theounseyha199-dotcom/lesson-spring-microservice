@@ -1,0 +1,21 @@
+services:
+  nexus:
+    image: sonatype/nexus3:latest
+    container_name: istad-nexus
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8085:8081"
+
+    volumes:
+      - nexus-data:/nexus-data
+
+    networks:
+      - nexus-network
+
+volumes:
+  nexus-data:
+
+networks:
+  nexus-network:
+    driver: bridge

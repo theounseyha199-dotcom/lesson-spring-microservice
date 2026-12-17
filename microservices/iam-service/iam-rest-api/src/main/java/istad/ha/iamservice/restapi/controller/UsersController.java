@@ -1,18 +1,23 @@
 package istad.ha.iamservice.restapi.controller;
 
+import java.util.*;
+
+import jakarta.validation.Valid;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
 import istad.ha.iamservice.application.command.*;
 import istad.ha.iamservice.application.query.*;
 import istad.ha.iamservice.application.result.*;
 import istad.ha.iamservice.application.usecase.*;
 import istad.ha.iamservice.restapi.dto.*;
-import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import java.util.*;
 
 @RestController
 @RequestMapping("/api/users")
+@RequiredArgsConstructor
 public class UsersController {
     private final CreateUserUseCase createUserUseCase;
     private final ListUsersUseCase listUsersUseCase;
@@ -31,42 +36,7 @@ public class UsersController {
     private final RevokePermissionFromUserUseCase revokePermissionFromUserUseCase;
     private final ListUserIdentitiesUseCase listUserIdentitiesUseCase;
     private final UnlinkIdentityUseCase unlinkIdentityUseCase;
-    public UsersController(
-            CreateUserUseCase createUserUseCase,
-            ListUsersUseCase listUsersUseCase,
-            GetUserUseCase getUserUseCase,
-            UpdateUserProfileUseCase updateUserProfileUseCase,
-            DeleteUserUseCase deleteUserUseCase,
-            EnableUserUseCase enableUserUseCase,
-            DisableUserUseCase disableUserUseCase,
-            LockUserUseCase lockUserUseCase,
-            UnlockUserUseCase unlockUserUseCase,
-            ResetUserPasswordUseCase resetUserPasswordUseCase,
-            GetUserAuthoritiesUseCase getUserAuthoritiesUseCase,
-            AssignRolesToUserUseCase assignRolesToUserUseCase,
-            GrantPermissionsToUserUseCase grantPermissionsToUserUseCase,
-            RevokeRoleFromUserUseCase revokeRoleFromUserUseCase,
-            RevokePermissionFromUserUseCase revokePermissionFromUserUseCase,
-            ListUserIdentitiesUseCase listUserIdentitiesUseCase,
-            UnlinkIdentityUseCase unlinkIdentityUseCase) {
-        this.createUserUseCase = createUserUseCase;
-        this.listUsersUseCase = listUsersUseCase;
-        this.getUserUseCase = getUserUseCase;
-        this.updateUserProfileUseCase = updateUserProfileUseCase;
-        this.deleteUserUseCase = deleteUserUseCase;
-        this.enableUserUseCase = enableUserUseCase;
-        this.disableUserUseCase = disableUserUseCase;
-        this.lockUserUseCase = lockUserUseCase;
-        this.unlockUserUseCase = unlockUserUseCase;
-        this.resetUserPasswordUseCase = resetUserPasswordUseCase;
-        this.getUserAuthoritiesUseCase = getUserAuthoritiesUseCase;
-        this.assignRolesToUserUseCase = assignRolesToUserUseCase;
-        this.grantPermissionsToUserUseCase = grantPermissionsToUserUseCase;
-        this.revokeRoleFromUserUseCase = revokeRoleFromUserUseCase;
-        this.revokePermissionFromUserUseCase = revokePermissionFromUserUseCase;
-        this.listUserIdentitiesUseCase = listUserIdentitiesUseCase;
-        this.unlinkIdentityUseCase = unlinkIdentityUseCase;
-    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('user:create')")
     @ResponseStatus(HttpStatus.CREATED)
@@ -76,12 +46,12 @@ public class UsersController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('user:read')")
-    public PageResult<UserSummary> list(@RequestParam(name="page", defaultValue="0") int page,
-            @RequestParam(name="size", defaultValue="20") int size,
-            @RequestParam(name="sort", defaultValue="createdAt,desc") String sort,
-            @RequestParam(name="search", required=false) String search,
-            @RequestParam(name="enabled", required=false) Boolean enabled,
-            @RequestParam(name="locked", required=false) Boolean locked) {
+    public PageResult<UserSummary> list(@RequestParam(name = "page", defaultValue = "0") int page,
+                                        @RequestParam(name = "size", defaultValue = "20") int size,
+                                        @RequestParam(name = "sort", defaultValue = "createdAt,desc") String sort,
+                                        @RequestParam(name = "search", required = false) String search,
+                                        @RequestParam(name = "enabled", required = false) Boolean enabled,
+                                        @RequestParam(name = "locked", required = false) Boolean locked) {
         return listUsersUseCase.execute(new UserFilterQuery(page, size, sort, search, enabled, locked));
     }
 
@@ -168,8 +138,8 @@ public class UsersController {
     @PreAuthorize("hasAuthority('user:assign')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revokePermissions(@PathVariable("uuid") UUID uuid,
-            @PathVariable("permissionUuid") UUID permissionUuid,
-            @Valid @RequestBody Requests.Revoke request) {
+                                  @PathVariable("permissionUuid") UUID permissionUuid,
+                                  @Valid @RequestBody Requests.Revoke request) {
         revokePermissionFromUserUseCase.execute(uuid, permissionUuid, request.reason());
     }
 

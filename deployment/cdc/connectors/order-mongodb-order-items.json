@@ -1,0 +1,13 @@
+{
+  "tasks.max": "1",
+  "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "key.converter.schemas.enable": "true",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "true",
+  "connector.class": "com.mongodb.kafka.connect.MongoSinkConnector",
+  "topics": "cdc_order.public.order_items",
+  "connection.uri": "${file:/run/cdc/connector.properties:mongo.uri}",
+  "database": "istad_order_cdc",
+  "collection": "order_items",
+  "change.data.capture.handler": "com.mongodb.kafka.connect.sink.cdc.debezium.rdbms.postgres.PostgresHandler"
+}

@@ -1,6 +1,9 @@
 plugins {
     id 'java-common-conventions'
+    id 'java-publications'
 }
+
+
 
 dependencies {
 
