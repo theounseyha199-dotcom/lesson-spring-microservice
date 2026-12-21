@@ -12,19 +12,18 @@ import reactor.core.publisher.Mono;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/messages")
+@RequestMapping({"/api/v1/messages", "/api/test/messages"})
 @RequiredArgsConstructor
 public class MessageController {
 
-    //call the use case to publish the message
-    private final MessagePublisherUseCase publisher;
+    // Call input port
+    private final MessagePublisherUseCase messagePublishUseCase;
 
-
-
-   @ResponseStatus(HttpStatus.ACCEPTED)
-   @PostMapping
-    public Mono<Map<String,Object>> publishMessage(@RequestParam String message) {
-        publisher.execute(message);
-        return Mono.just(Map.of("message", "Message published successfully"));
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PostMapping
+    public Mono<Map<String, Object>> publishMessage(@RequestParam("message") String message) {
+        messagePublishUseCase.execute(message);
+        return Mono.just(Map.of("message", "Message has been published successfully"));
     }
+
 }

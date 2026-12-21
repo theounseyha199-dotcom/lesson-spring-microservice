@@ -8,3 +8,6 @@ dependencyManagement {
     }
 }
 
+ext {
+    springCloudVersion = "2026.0.0"
+}

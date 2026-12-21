@@ -1,4 +1,7 @@
+server:
+  port: 9095
 spring:
   application:
     name: notification-service
-
+  kafka:
+    bootstrap-servers: localhost:29092,localhost:29094,localhost:29096

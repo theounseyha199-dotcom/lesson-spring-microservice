@@ -95,3 +95,11 @@ Use Authorization Code + S256 PKCE with an internal user; admin requests need a 
 Collection verification passed 44 requests/66 assertions against isolated data. Password, identity and cleanup requests
 need explicit target values and should be run individually. The other microservices have their separate collection;
 the IAM checks do not claim a fresh end-to-end run of every service.
+
+### Local IAM and notification settings
+
+Copy `microservices/iam-service/.env.example` to `.local/iam-private.env` in the repository root and fill in the values. Run `source .local/iam-private.env` in Bash before starting IAM. Keep the populated file private.
+
+Telegram forwarding is off by default. Set `TELEGRAM_ENABLED=true`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the notification service environment to enable it. Only enable forwarding on a trusted network. The order service accepts unauthenticated POST requests to `/api/v1/messages`, and the development Kafka listeners use plaintext.
+
+Run `./gradlew build` with PostgreSQL available on localhost port 9543 and database `db_order`. Run `./gradlew -p microservices/notification-service build` separately for the notification tests.
