@@ -25,12 +25,12 @@ public class CheckoutController {
     }
 
     @PostMapping
-    public ResponseEntity<CheckoutResponse> checkout(@Valid @RequestBody CreateOrderRequest request) {
+    public ResponseEntity<CheckoutResponse> checkout(@Valid @RequestBody CreateOrderRequest request, java.security.Principal caller) {
         services.requireActive("customer", request.customerId());
         services.requireActive("business", request.businessId());
         var order = mapper.toResponse(orders.execute(mapper.toCommand(request)));
         try {
-            var payment = services.registerPayment(order);
+            var payment = services.registerPayment(order, caller.getName());
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(new CheckoutResponse(order, payment, "PAYMENT_PENDING"));
         } catch (org.springframework.web.server.ResponseStatusException unavailable) {

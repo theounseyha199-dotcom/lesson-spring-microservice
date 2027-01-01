@@ -26,14 +26,13 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
     int port;
 
     @Test
-    void loginRendersThroughEmbeddedServerWithoutForwardingToItself() throws Exception {
+    void loginRendersReactSpaThroughEmbeddedServerWithoutForwardingToItself() throws Exception {
         var response = java.net.http.HttpClient.newHttpClient().send(
                 java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + port + "/login"))
                         .GET().build(), java.net.http.HttpResponse.BodyHandlers.ofString());
         assertEquals(200, response.statusCode());
-        assertTrue(response.body().contains("Continue with Telegram"));
-        assertTrue(response.body().contains("Continue with Facebook"));
-        assertTrue(response.body().contains("name=\"_csrf\""));
+        assertTrue(response.body().contains("<div id=\"root\"></div>"));
+        assertTrue(response.body().contains("ISTAD IAM Console"));
     }
 
     @Test
@@ -84,45 +83,29 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
     }
 
     @Test
-    void unprovisionedProviderPrincipalsCannotOpenAnInternalProfile() throws Exception {
-        mvc.perform(get("/").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("facebook-user")))
+    void unprovisionedProviderPrincipalsCannotOpenProtectedConsentApi() throws Exception {
+        mvc.perform(get("/web-api/consent")
+                        .param("client_id", "oidc-client").param("scope", "openid").param("state", "s1")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("facebook-user")))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void customLoginRendersWithCsrfAndPublicAssets() throws Exception {
+    void reactSpaLoginAndWebSessionExposeCsrfAndProviders() throws Exception {
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("login"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"_csrf\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Continue with GitHub")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Continue with Telegram")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("src=\"/js/account.js\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/oauth2/authorization/telegram\"")));
-        mvc.perform(get("/css/account.css")).andExpect(status().isOk());
-        mvc.perform(get("/css/login.css")).andExpect(status().isOk());
-        mvc.perform(get("/js/account.js")).andExpect(status().isOk());
-        mvc.perform(get("/login?error"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Unable to sign in.")));
-        mvc.perform(get("/login?logout"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("You have been signed out successfully.")));
-    }
-
-    @Test
-    void jteLoginUsesContextPathAndOnlyRendersActiveNotices() throws Exception {
-        mvc.perform(get("/iam/login").contextPath("/iam"))
+                .andExpect(forwardedUrl("/index.html"));
+        mvc.perform(get("/web-api/session"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("action=\"/iam/login\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/iam/css/account.css\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/iam/oauth2/authorization/telegram\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Unable to sign in."))))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("You have been signed out successfully."))))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("th:"))));
+                .andExpect(jsonPath("$.authenticated").value(false))
+                .andExpect(jsonPath("$.csrfParameterName").value("_csrf"))
+                .andExpect(jsonPath("$.csrfToken").isNotEmpty())
+                .andExpect(jsonPath("$.providers", org.hamcrest.Matchers.hasItems("google", "github", "facebook", "telegram")));
     }
 
     @Test
     void loginAuthenticatesAndRejectsBadCredentialsAndMissingCsrf() throws Exception {
-        var page = mvc.perform(get("/login")).andReturn();
+        var page = mvc.perform(get("/web-api/session")).andReturn();
         var session = (org.springframework.mock.web.MockHttpSession) page.getRequest().getSession();
         var csrf = (org.springframework.security.web.csrf.CsrfToken) page.getRequest().getAttribute("_csrf");
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/login")
@@ -132,7 +115,7 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/login")
                         .session(session).param(csrf.getParameterName(), csrf.getToken())
                         .param("username", "user").param("password", "password"))
-                .andExpect(redirectedUrl("/"));
+                .andExpect(redirectedUrl("/account/profile"));
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/login")
                         .param("username", "user").param("password", "password"))
                 .andExpect(status().isForbidden());
@@ -185,7 +168,8 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
         mvc.perform(get("/login/oauth2/code/github").param("error", "access_denied"))
                 .andExpect(redirectedUrl("/login?oauth2error"));
         mvc.perform(get("/login?oauth2error"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Provider sign-in could not be completed.")));
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/index.html"));
     }
 
     @Test

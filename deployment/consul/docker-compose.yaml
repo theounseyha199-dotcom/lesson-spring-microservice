@@ -7,7 +7,7 @@ networks:
 
 services:
   consul-server:
-    image: hashicorp/consul:1.21.3
+    image: hashicorp/consul:latest
     container_name: consul-server
     restart: always
     networks:

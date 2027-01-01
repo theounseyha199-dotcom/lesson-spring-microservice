@@ -207,7 +207,7 @@ class FederationIntegrationTests extends IamIntegrationTestSupport {
     @ValueSource(strings = {"google", "github", "facebook", "telegram"})
     void validCallbacksProvisionAnInternalCredentialFreeUser(String provider) throws Exception {
         var flow = start(provider, null, false);
-        assertEquals("/", callback(flow).getResponse().getRedirectedUrl());
+        assertEquals("/account/profile", callback(flow).getResponse().getRedirectedUrl());
         var principal = principal(flow.session());
         assertNull(principal.getPassword());
         assertTrue(principal.isEnabled());
@@ -218,8 +218,7 @@ class FederationIntegrationTests extends IamIntegrationTestSupport {
         assertEquals(provider.toUpperCase(), identities.get(0).provider().name());
         assertEquals(Set.of("google", "telegram").contains(provider), identities.get(0).emailVerified());
         if (!provider.equals("facebook")) assertTrue(receivedVerifier);
-        var page = mvc.perform(get("/profile/accounts").session(flow.session())).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Linked accounts"))).andReturn();
-        preview("accounts.html", page.getResponse().getContentAsString());
+        mvc.perform(get("/profile/accounts").session(flow.session())).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
     }
 
     @ParameterizedTest
@@ -238,7 +237,7 @@ class FederationIntegrationTests extends IamIntegrationTestSupport {
         mvc.perform(get("/login/oauth2/code/github").session(flow.session()).param("state", "attacker").param("code", "valid-code"))
                 .andExpect(redirectedUrl("/login?oauth2error"));
         anonymous(flow.session());
-        assertEquals("/", callback(flow).getResponse().getRedirectedUrl());
+        assertEquals("/account/profile", callback(flow).getResponse().getRedirectedUrl());
         assertEquals("/login?oauth2error", callback(flow).getResponse().getRedirectedUrl());
     }
 
@@ -252,21 +251,28 @@ class FederationIntegrationTests extends IamIntegrationTestSupport {
         anonymous(flow.session());
         var pending = (PendingFederation) flow.session().getAttribute(FederationLoginHandler.PENDING);
         assertNotNull(pending);
-        var page = mvc.perform(get("/federation/complete").session(flow.session())).andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Complete your profile"))).andReturn();
-        preview("complete.html", page.getResponse().getContentAsString());
-        mvc.perform(post("/federation/complete").session(flow.session()).param("flow", pending.flow())).andExpect(status().isForbidden());
-        mvc.perform(post("/federation/complete").session(flow.session()).with(csrf()).param("flow", pending.flow())
-                .param("email", "bad").param("givenName", "Dara").param("familyName", "Sok")).andExpect(status().isBadRequest());
+        mvc.perform(get("/web-api/federation/pending").session(flow.session())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.pending").value(true))
+                .andExpect(jsonPath("$.needEmail").value(true));
+        mvc.perform(post("/web-api/federation/complete").session(flow.session())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"flow\":\"" + pending.flow() + "\"}")).andExpect(status().isForbidden());
+        mvc.perform(post("/web-api/federation/complete").session(flow.session()).with(csrf())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"flow\":\"" + pending.flow() + "\",\"email\":\"bad\",\"givenName\":\"Dara\",\"familyName\":\"Sok\"}"))
+                .andExpect(status().isBadRequest());
         anonymous(flow.session());
-        mvc.perform(post("/federation/complete").session(flow.session()).with(csrf()).param("flow", pending.flow())
-                        .param("email", UUID.randomUUID() + "@example.com").param("givenName", "Dara").param("familyName", "Sok"))
-                .andExpect(redirectedUrl("/"));
+        mvc.perform(post("/web-api/federation/complete").session(flow.session()).with(csrf())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"flow\":\"" + pending.flow() + "\",\"email\":\"" + UUID.randomUUID() + "@example.com\",\"givenName\":\"Dara\",\"familyName\":\"Sok\"}"))
+                .andExpect(redirectedUrl("/account/profile"));
         var principal = principal(flow.session());
         assertFalse(use(GetUserUseCase.class).execute(principal.uuid()).emailVerified());
         assertNull(flow.session().getAttribute(FederationLoginHandler.PENDING));
-        mvc.perform(post("/federation/complete").session(flow.session()).with(csrf()).param("flow", pending.flow()))
-                .andExpect(redirectedUrl("/login?oauth2error"));
+        mvc.perform(post("/web-api/federation/complete").session(flow.session()).with(csrf())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"flow\":\"" + pending.flow() + "\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -275,11 +281,14 @@ class FederationIntegrationTests extends IamIntegrationTestSupport {
         var flow = start("google", null, false);
         callback(flow);
         var pending = (PendingFederation) flow.session().getAttribute(FederationLoginHandler.PENDING);
-        mvc.perform(post("/federation/complete").session(flow.session()).with(csrf()).param("flow", "another-tab"))
-                .andExpect(redirectedUrl("/login?oauth2error"));
+        mvc.perform(post("/web-api/federation/complete").session(flow.session()).with(csrf())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"flow\":\"another-tab\"}"))
+                .andExpect(status().isBadRequest());
         flow.session().setAttribute(FederationLoginHandler.PENDING,
                 new PendingFederation(pending.identity(), Instant.now().minusSeconds(1), pending.flow()));
-        mvc.perform(get("/federation/complete").session(flow.session())).andExpect(redirectedUrl("/login?oauth2error"));
+        mvc.perform(get("/web-api/federation/pending").session(flow.session()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pending").value(false));
         assertNull(flow.session().getAttribute(FederationLoginHandler.PENDING));
         anonymous(flow.session());
     }
@@ -402,9 +411,10 @@ class FederationIntegrationTests extends IamIntegrationTestSupport {
         callback(flow);
         var pending = (PendingFederation) flow.session().getAttribute(FederationLoginHandler.PENDING);
         String signedEmail = claims.get("email").toString();
-        mvc.perform(post("/federation/complete").session(flow.session()).with(csrf()).param("flow", pending.flow())
-                        .param("givenName", "Dara").param("familyName", "Attacker").param("email", "attacker@example.com"))
-                .andExpect(redirectedUrl("/"));
+        mvc.perform(post("/web-api/federation/complete").session(flow.session()).with(csrf())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"flow\":\"" + pending.flow() + "\",\"givenName\":\"Dara\",\"familyName\":\"Attacker\",\"email\":\"attacker@example.com\"}"))
+                .andExpect(redirectedUrl("/account/profile"));
         var user = use(GetUserUseCase.class).execute(principal(flow.session()).uuid());
         assertEquals(signedEmail, user.email());
         assertTrue(user.emailVerified());

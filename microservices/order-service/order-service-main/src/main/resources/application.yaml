@@ -32,19 +32,20 @@ spring:
       - "optional:consul:"
       - optional:file:./.local/runtime.properties
       - optional:file:../../.local/runtime.properties
+      - optional:file:../../../.local/runtime.properties
 
   # PostgreSQL - Reactive
   r2dbc:
     url: r2dbc:postgresql://localhost:9543/db_order
     username: iteuser
-    password: qwerqwer
+    password: ${IAM_DB_PASSWORD:qwerqwer}
 
   # Liquibase migrations for the reactive SQL repositories
   liquibase:
     enabled: true
     url: jdbc:postgresql://localhost:9543/db_order
     user: iteuser
-    password: qwerqwer
+    password: ${IAM_DB_PASSWORD:qwerqwer}
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
   # MongoDB
@@ -77,6 +78,8 @@ spring:
         service-name: order-service
         prefer-ip-address: true
         health-check-path: /actuator/health
+        health-check-url: http://host.docker.internal:${server.port}/actuator/health
+        health-check-interval: 10s
 
 service:
   message: Local development
@@ -131,11 +134,11 @@ spring:
             scope: customer.read,customer.write
           payment-client:
             provider: auth-server
-            client-id: postman-client
-            client-secret: dev-secret-change-me
+            client-id: order-payment
+            client-secret: ${IAM_PAYMENT_SECRET}
             client-authentication-method: client_secret_basic
             authorization-grant-type: client_credentials
-            scope: api.read,api.write
+            scope: payment.write
         provider:
           auth-server:
             token-uri: ${AUTH_TOKEN_URI:http://localhost:9000/oauth2/token}

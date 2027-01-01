@@ -15,7 +15,12 @@ public class OrderWebMapper {
     }
 
     public OrderResponse toResponse(Order order) {
-        return new OrderResponse(order.id(), order.customerId(), order.businessId(),
-                order.total(), order.status().name(), order.createdAt());
+        return new OrderResponse(
+                order.getId().Id(),
+                order.getCustomerId().value(),
+                order.getBusinessId().value(),
+                order.getPrice().amount(),
+                order.getOrderStatus().name(),
+                order.getCreatedAt());
     }
 }

@@ -1,5 +1,11 @@
 plugins { id 'discovery-client-conventions' }
 dependencies {
+    implementation project(":payment-service-client")
+    implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
+    implementation "org.springframework.boot:spring-boot-starter-kafka"
+    implementation "org.springframework.boot:spring-boot-starter-oauth2-resource-server"
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
     implementation project(':payment-service-domain:payment-application-service')
     implementation project(':payment-service-restapi')
     implementation project(':payment-service-persistence')

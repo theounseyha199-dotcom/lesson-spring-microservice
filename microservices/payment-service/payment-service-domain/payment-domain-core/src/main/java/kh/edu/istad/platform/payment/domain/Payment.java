@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 public final class Payment {
-    public enum Status { PENDING, COMPLETED, FAILED, CANCELLED }
+    public enum Status { PENDING, COMPLETED, FAILED, CANCELLED, REVIEW_REQUIRED }
     private final UUID id;
     private final UUID orderId;
     private final UUID customerId;

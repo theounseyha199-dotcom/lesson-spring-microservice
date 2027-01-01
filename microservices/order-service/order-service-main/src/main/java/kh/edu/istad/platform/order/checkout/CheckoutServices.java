@@ -50,10 +50,10 @@ public class CheckoutServices {
         }
     }
 
-    public PaymentResponse registerPayment(OrderResponse order) {
+    public PaymentResponse registerPayment(OrderResponse order, String owner) {
         try {
             var response = paymentClient.createPayment(
-                    new PaymentRequest(order.orderId(), order.customerId(), order.total()));
+                    new PaymentRequest(order.orderId(), order.customerId(), order.total(), owner));
             if (response == null) {
                 throw new IllegalStateException("Empty payment response");
             }

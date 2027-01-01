@@ -40,10 +40,21 @@ public class CustomerController {
     private final CustomerRepository repository;
 
     @GetMapping
-    public List<CustomerSummary> list() {
+    public List<CustomerSummary> list(@RequestParam(name = "email", required = false) String email) {
         return repository.findAll().stream()
+                .filter(c -> email == null || email.isBlank()
+                        || (c.getEmail() != null && email.trim().equalsIgnoreCase(c.getEmail().value())))
                 .map(this::toSummary)
                 .toList();
+    }
+
+    @GetMapping("/by-email")
+    public CustomerSummary findByEmail(@RequestParam("email") String email) {
+        return repository.findAll().stream()
+                .filter(c -> c.getEmail() != null && email.trim().equalsIgnoreCase(c.getEmail().value()))
+                .findFirst()
+                .map(this::toSummary)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
     }
 
     @GetMapping("/{customerId}")

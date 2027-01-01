@@ -48,6 +48,18 @@ spring:
               uri: lb://business-service
               predicates:
                 - Path=/api/demo,/api/demo/**
+            - id: checkout
+              uri: lb://order-service
+              predicates:
+                - Path=/api/checkout
+              filters:
+                - RemoveRequestHeader=Cookie
+            - id: payment-query
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/payments/*,/api/payments/*/qr,/api/payments/*/status,/api/payments/*/cancel
+              filters:
+                - RemoveRequestHeader=Cookie
             - id: order-demo-service
               uri: lb://order-service
               predicates:

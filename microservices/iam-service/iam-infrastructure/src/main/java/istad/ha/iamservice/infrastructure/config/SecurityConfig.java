@@ -1,6 +1,8 @@
 package istad.ha.iamservice.infrastructure.config;
 
 
+import java.util.List;
+
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -10,7 +12,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
 import org.springframework.security.oauth2.client.web.AuthorizationRequestRepository;
@@ -27,6 +33,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import istad.ha.iamservice.infrastructure.security.RoleBasedAuthenticationSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
@@ -43,6 +50,7 @@ public class SecurityConfig {
             throws Exception {
 
         http
+                .cors(Customizer.withDefaults())
                 .oauth2AuthorizationServer((authorizationServer) -> {
 
                     http.securityMatcher(
@@ -88,17 +96,23 @@ public class SecurityConfig {
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http,
                                                           OAuth2AuthorizationRequestResolver resolver,
                                                           AuthorizationRequestRepository<OAuth2AuthorizationRequest> requests,
+                                                          RoleBasedAuthenticationSuccessHandler roleLoginSuccess,
                                                           @Qualifier("federationLoginHandler") AuthenticationSuccessHandler federationSuccess,
                                                           @Qualifier("federationLoginHandler") AuthenticationFailureHandler federationFailure)
             throws Exception {
         http
+                .cors(Customizer.withDefaults())
                 .authorizeHttpRequests((authorize) -> authorize
-                        .requestMatchers("/login", "/register", "/federation/complete", "/federation/cancel", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/", "/index.html", "/assets/**", "/login", "/register", "/forgot-password",
+                                "/auth/callback", "/federation/complete", "/federation/cancel",
+                                "/web-api/session", "/web-api/federation/**",
+                                "/css/**", "/js/**", "/favicon.ico", "/.well-known/appspecific/**", "/error").permitAll()
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 // Form login handles the redirect to the login page from the
                 // authorization server filter chain
-                .formLogin(form -> form.loginPage("/login").permitAll())
+                .formLogin(form -> form.loginPage("/login").successHandler(roleLoginSuccess).permitAll())
                 .oauth2Login(oauth2 -> oauth2.loginPage("/login")
                         .authorizationEndpoint(endpoint -> endpoint.authorizationRequestResolver(resolver)
                                 .authorizationRequestRepository(requests))
@@ -135,5 +149,18 @@ public class SecurityConfig {
         return AuthorizationServerSettings.builder().issuer(issuer).build();
     }
 
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        var config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Requested-With"));
+        config.setExposedHeaders(List.of("WWW-Authenticate"));
+        config.setAllowCredentials(true);
+        config.setMaxAge(3600L);
+        var source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
 
 }

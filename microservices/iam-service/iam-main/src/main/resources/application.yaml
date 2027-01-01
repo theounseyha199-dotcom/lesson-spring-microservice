@@ -2,6 +2,10 @@
 spring:
   application:
     name: iam-service
+  config:
+    import:
+      - optional:file:./.local/runtime.properties
+      - optional:file:../../.local/runtime.properties
   security:
     oauth2:
       client:
@@ -94,26 +98,26 @@ app:
       users:
         - username: "admin"
           email: "admin@istad.co"
-          password: ${IAM_ADMIN_PASSWORD}
+          password: ${IAM_ADMIN_PASSWORD:${IAM_BOOTSTRAP_ADMIN_PASSWORD}}
           given-name: "Admin"
           family-name: "System"
           roles: [ADMIN]
         - username: "user"
           email: "user@istad.co"
-          password: ${IAM_USER_PASSWORD}
+          password: ${IAM_USER_PASSWORD:${IAM_PASSWORD}}
           given-name: "User"
           family-name: "Standard"
           roles: [USER]
         - username: "theounseyha"
           email: "theounseyha@istad.co"
-          password: ${IAM_OWNER_PASSWORD}
+          password: ${IAM_OWNER_PASSWORD:${IAM_BOOTSTRAP_OWNER_PASSWORD}}
           given-name: "Seyha"
           family-name: "Theoun"
           roles: [ADMIN, USER]
     clients:
       oidc:
         id: "oidc-client"
-        secret: ${IAM_OIDC_SECRET}
+        secret: ${IAM_OIDC_SECRET:${IAM_CLIENT_SECRET}}
         redirect-uris:
           - "http://127.0.0.1:8080/login/oauth2/code/oidc-client"
           - "https://oauth.pstmn.io/v1/browser-callback"
@@ -122,25 +126,24 @@ app:
         scopes: [openid, profile, email, phone, address]
       services:
         - id: "client-registrar"
-          secret: ${IAM_CUSTOMER_SECRET}
+          secret: ${IAM_CUSTOMER_SECRET:${IAM_REGISTRATION_CLIENT_SECRET}}
           scopes: [client.create]
         - id: "order-service"
-          secret: ${IAM_ORDER_SECRET}
+          secret: ${IAM_ORDER_SECRET:${ORDER_CLIENT_SECRET}}
           scopes: [customer.read, customer.write]
+        - id: "order-payment"
+          secret: ${IAM_PAYMENT_SECRET:dev-payment-secret}
+          scopes: [payment.write]
         - id: "postman-client"
-          secret: ${IAM_POSTMAN_SECRET}
+          secret: ${IAM_POSTMAN_SECRET:${IAM_POSTMAN_CLIENT_SECRET}}
           scopes: [api.read, api.write]
     token:
       audience-rules:
+        - client-id: "ecommerce-web"
+          audiences: ["order-service", "payment-service", "customer-service", "business-service"]
         - client-id: "order-service"
           audiences: ["customer-service"]
+        - client-id: "order-payment"
+          audiences: ["payment-service"]
         - any-scopes: [api.read, api.write]
-          audiences: ["order-service"]
-
-
-gg:
-  jte:
-    developmentMode: false
-    usePrecompiledTemplates: true
-    templateLocation: src/main/jte
-    templateSuffix: .jte
+          audiences: ["order-service", "payment-service"]

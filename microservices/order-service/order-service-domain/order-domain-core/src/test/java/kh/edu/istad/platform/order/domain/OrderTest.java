@@ -1,17 +1,20 @@
 package kh.edu.istad.platform.order.domain;
 
-import kh.edu.istad.platform.order.domain.entity.Order;
-import kh.edu.istad.platform.order.domain.entity.OrderItem;
-import kh.edu.istad.platform.order.domain.entity.Product;
-import kh.edu.istad.platform.order.domain.entity.Customer;
-import kh.edu.istad.platform.order.domain.entity.Business;
-import kh.edu.istad.platform.order.domain.exception.OrderDomainException;
 import kh.edu.istad.common.domain.valueobject.BusinessId;
 import kh.edu.istad.common.domain.valueobject.CustomerId;
 import kh.edu.istad.common.domain.valueobject.Money;
 import kh.edu.istad.common.domain.valueobject.OrderId;
-import kh.edu.istad.common.domain.valueobject.ProductId;
 import kh.edu.istad.common.domain.valueobject.OrderStatus;
+import kh.edu.istad.common.domain.valueobject.ProductId;
+import kh.edu.istad.platform.order.domain.entity.Business;
+import kh.edu.istad.platform.order.domain.entity.Customer;
+import kh.edu.istad.platform.order.domain.entity.Order;
+import kh.edu.istad.platform.order.domain.entity.OrderItem;
+import kh.edu.istad.platform.order.domain.entity.Product;
+import kh.edu.istad.platform.order.domain.exception.OrderDomainException;
+import kh.edu.istad.platform.order.domain.service.OrderDomainService;
+import kh.edu.istad.platform.order.domain.service.OrderDomainServiceImpl;
+import kh.edu.istad.platform.order.domain.valueobject.OrderItemId;
 import kh.edu.istad.platform.order.domain.valueobject.StreetAddress;
 import org.junit.jupiter.api.Test;
 
@@ -19,103 +22,154 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class OrderTest {
-    @Test void approvesAndCancelsOnlyFromAllowedStates() {
-        var id = UUID.randomUUID();
-        var item = new OrderItem(UUID.randomUUID(), 1, new BigDecimal("3.25"));
-        var approved = new Order(id, id, id, "Phnom Penh", List.of(item), OrderStatus.PAID, Instant.now());
-        approved.approve();
-        assertEquals(OrderStatus.APPROVED, approved.status());
-        assertThrows(OrderDomainException.class, approved::cancel);
+    private final OrderDomainService orderDomainService = new OrderDomainServiceImpl();
 
-        var cancelling = new Order(id, id, id, "Phnom Penh", List.of(item), OrderStatus.PAID, Instant.now());
-        cancelling.initCancel(List.of("Payment reversal requested"));
-        assertEquals(OrderStatus.CANCELLING, cancelling.status());
-        assertEquals(List.of("Payment reversal requested"), cancelling.getFailureMessage());
-        cancelling.cancel();
-        assertEquals(OrderStatus.CANCELLED, cancelling.status());
+    private OrderItem item(UUID productId, int quantity, String price) {
+        Money unitPrice = new Money(new BigDecimal(price));
+        return OrderItem.builder()
+                .product(Product.builder().id(new ProductId(productId)).price(unitPrice).build())
+                .quantity(quantity)
+                .price(unitPrice)
+                .subTotal(unitPrice.multiply(quantity))
+                .build();
     }
 
-    @Test void rejectsAChangedProductPrice() {
+    @Test
+    void approvesAndCancelsOnlyFromAllowedStates() {
         var id = UUID.randomUUID();
-        var item = new OrderItem(UUID.randomUUID(), 1, new BigDecimal("3.25"));
-        var order = new Order(id, id, id, "Phnom Penh", List.of(item), OrderStatus.PENDING, Instant.now());
-        item.getProduct().updateConfirmedNameAndPrice("Item", new Money(new BigDecimal("4.00")));
+        var orderItem = item(UUID.randomUUID(), 1, "3.25");
+        var approved = Order.builder()
+                .id(new OrderId(id))
+                .customerId(new CustomerId(id))
+                .businessId(new BusinessId(id))
+                .deliveryAddress(new StreetAddress(UUID.randomUUID(), "Phnom Penh", "12000", "Phnom Penh"))
+                .price(orderItem.getSubTotal())
+                .items(List.of(orderItem))
+                .orderStatus(OrderStatus.PAID)
+                .createdAt(Instant.now())
+                .build();
+        approved.approve();
+        assertEquals(OrderStatus.APPROVED, approved.getOrderStatus());
+        assertThrows(OrderDomainException.class, approved::cancel);
+
+        var cancelling = Order.builder()
+                .id(new OrderId(id))
+                .customerId(new CustomerId(id))
+                .businessId(new BusinessId(id))
+                .deliveryAddress(new StreetAddress(UUID.randomUUID(), "Phnom Penh", "12000", "Phnom Penh"))
+                .price(orderItem.getSubTotal())
+                .items(List.of(orderItem))
+                .orderStatus(OrderStatus.PAID)
+                .createdAt(Instant.now())
+                .build();
+        cancelling.initCancel(List.of("Payment reversal requested"));
+        assertEquals(OrderStatus.CANCELLING, cancelling.getOrderStatus());
+        assertEquals(List.of("Payment reversal requested"), cancelling.getFailureMessages());
+        cancelling.cancel();
+        assertEquals(OrderStatus.CANCELLED, cancelling.getOrderStatus());
+    }
+
+    @Test
+    void rejectsAChangedProductPrice() {
+        var id = UUID.randomUUID();
+        var orderItem = item(UUID.randomUUID(), 1, "3.25");
+        var order = Order.builder()
+                .id(new OrderId(id))
+                .customerId(new CustomerId(id))
+                .businessId(new BusinessId(id))
+                .deliveryAddress(new StreetAddress(UUID.randomUUID(), "Phnom Penh", "12000", "Phnom Penh"))
+                .price(orderItem.getSubTotal())
+                .items(List.of(orderItem))
+                .orderStatus(OrderStatus.PENDING)
+                .createdAt(Instant.now())
+                .build();
+        orderItem.getProduct().updateConfirmedNameAndPrice("Item", new Money(new BigDecimal("4.00")));
 
         assertThrows(OrderDomainException.class, order::validateOrder);
     }
 
-    @Test void initializesAndValidatesOrder() {
+    @Test
+    void initializesAndValidatesOrderViaDomainService() {
         var id = UUID.randomUUID();
-        var business = Business.Builder.builder().id(new BusinessId(id)).build();
-        var item = new OrderItem(UUID.randomUUID(), 1, new BigDecimal("3.25"));
-        var order = Order.Builder.builder()
+        var productId = UUID.randomUUID();
+        var business = Business.builder()
+                .id(new BusinessId(id))
+                .active(true)
+                .products(List.of(Product.builder()
+                        .id(new ProductId(productId))
+                        .name("Item")
+                        .price(new Money(new BigDecimal("3.25")))
+                        .build()))
+                .build();
+        var orderItem = item(productId, 1, "3.25");
+        var order = Order.builder()
                 .customerId(new CustomerId(id))
                 .businessId(business.getId())
-                .shippingAddress(new StreetAddress("Phnom Penh"))
-                .items(List.of(item))
+                .deliveryAddress(new StreetAddress(UUID.randomUUID(), "Phnom Penh", "12000", "Phnom Penh"))
+                .price(new Money(new BigDecimal("3.25")))
+                .items(List.of(orderItem))
                 .createdAt(Instant.now())
                 .build();
 
-        order.initializeOrder();
+        var event = orderDomainService.validateAndInitiateOrder(order, business);
 
+        assertNotNull(event);
+        assertNotNull(event.createdAt());
         assertDoesNotThrow(order::validateOrder);
-        assertNotNull(order.id());
+        assertNotNull(order.getId());
         assertNotNull(order.getTrackingId().value());
-        assertEquals(OrderStatus.PENDING, order.status());
+        assertEquals(OrderStatus.PENDING, order.getOrderStatus());
+        assertEquals(new OrderItemId(1), orderItem.getId());
+        assertEquals(order.getId(), orderItem.getOrderId());
+        assertEquals("Item", orderItem.getProduct().getName());
         order.pay();
-        assertEquals(OrderStatus.PAID, order.status());
+        assertEquals(OrderStatus.PAID, order.getOrderStatus());
         assertThrows(OrderDomainException.class, order::pay);
     }
 
-    @Test void buildsOrderAndCustomerWithTypedIds() {
+    @Test
+    void rejectsInactiveBusinessAndEmptyItems() {
         var id = UUID.randomUUID();
-        var item = new OrderItem(UUID.randomUUID(), 2, new BigDecimal("3.25"));
+        var productId = UUID.randomUUID();
+        var inactiveBusiness = Business.builder()
+                .id(new BusinessId(id))
+                .active(false)
+                .products(List.of())
+                .build();
+        var orderItem = item(productId, 2, "3.25");
+        var order = Order.builder()
+                .customerId(new CustomerId(id))
+                .businessId(inactiveBusiness.getId())
+                .deliveryAddress(new StreetAddress(UUID.randomUUID(), "Phnom Penh", "12000", "Phnom Penh"))
+                .price(new Money(new BigDecimal("6.50")))
+                .items(List.of(orderItem))
+                .build();
+
+        assertThrows(OrderDomainException.class,
+                () -> orderDomainService.validateAndInitiateOrder(order, inactiveBusiness));
+
+        var emptyOrder = Order.builder()
+                .customerId(new CustomerId(id))
+                .businessId(new BusinessId(id))
+                .price(new Money(new BigDecimal("6.50")))
+                .items(List.of())
+                .build();
+        assertThrows(OrderDomainException.class, emptyOrder::validateOrder);
+    }
+
+    @Test
+    void buildsCustomerWithTypedId() {
+        var id = UUID.randomUUID();
         var customer = Customer.Builder.builder()
                 .id(new CustomerId(id))
                 .userName("customer")
                 .build();
-        var order = Order.Builder.builder()
-                .id(new OrderId(id))
-                .customerId(customer.getId())
-                .businessId(new BusinessId(id))
-                .shippingAddress(new StreetAddress("Phnom Penh"))
-                .items(List.of(item))
-                .orderStatus(OrderStatus.PENDING)
-                .createdAt(Instant.now())
-                .build();
 
-        assertEquals(id, order.id());
-        assertEquals(new BigDecimal("6.50"), order.total());
-        assertEquals(OrderStatus.PENDING, order.status());
-    }
-
-    @Test void buildsOrderItemWithCalculatedSubtotal() {
-        var productId = UUID.randomUUID();
-        var product = Product.Builder.builder()
-                .id(new ProductId(productId))
-                .name("Item")
-                .price(new Money(new BigDecimal("2.50")))
-                .build();
-        var item = OrderItem.Builder.builder()
-                .product(product)
-                .quantity(3)
-                .price(product.getPrice())
-                .build();
-
-        assertEquals(productId, item.productId());
-        assertEquals(new BigDecimal("7.50"), item.subtotal());
-        assertNotNull(item.getId());
-    }
-
-    @Test void calculatesTotalAndRejectsEmptyItems() {
-        var item = new OrderItem(UUID.randomUUID(), 3, new BigDecimal("2.50"));
-        var id = UUID.randomUUID();
-        var order = new Order(id, id, id, "Phnom Penh", List.of(item), OrderStatus.PENDING, Instant.now());
-        assertEquals(new BigDecimal("7.50"), order.total());
-        assertThrows(IllegalArgumentException.class, () ->
-                new Order(id, id, id, "Phnom Penh", List.of(), OrderStatus.PENDING, Instant.now()));
+        assertEquals(new CustomerId(id), customer.getId());
+        assertEquals("customer", customer.getUserName());
     }
 }

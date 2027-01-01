@@ -8,3 +8,5 @@ includeBuild('microservices') {
     name = 'microservices-build'
 }
 
+
+includeBuild('istad-common-kafka')

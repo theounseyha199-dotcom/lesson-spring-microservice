@@ -25,7 +25,6 @@ dependencies {
     implementation project(':iam-web')
 
     implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
-    implementation 'gg.jte:jte-spring-boot-starter-4:3.2.5'
     implementation 'org.springframework.boot:spring-boot-starter-liquibase'
     implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-authorization-server'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'

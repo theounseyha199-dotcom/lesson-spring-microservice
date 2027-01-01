@@ -23,6 +23,7 @@ import istad.ha.iamservice.application.AuthUserResult;
 import istad.ha.iamservice.application.exception.ApplicationException;
 import istad.ha.iamservice.application.result.PendingFederation;
 import istad.ha.iamservice.application.usecase.*;
+import istad.ha.iamservice.infrastructure.security.RoleBasedAuthenticationSuccessHandler;
 
 @Component
 public final class FederationLoginHandler implements AuthenticationSuccessHandler, AuthenticationFailureHandler {
@@ -34,16 +35,18 @@ public final class FederationLoginHandler implements AuthenticationSuccessHandle
     private final FindOrProvisionFederatedUserUseCase provision;
     private final LinkIdentityUseCase link;
     private final GetUserUseCase users;
-    private final SavedRequestAwareAuthenticationSuccessHandler success = new SavedRequestAwareAuthenticationSuccessHandler();
+    private final RoleBasedAuthenticationSuccessHandler success;
     private final HttpSessionSecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
 
     public FederationLoginHandler(ProviderIdentityMapper mapper, FindOrProvisionFederatedUserUseCase provision,
                                   LinkIdentityUseCase link, GetUserUseCase users,
+                                  RoleBasedAuthenticationSuccessHandler success,
                                   @Qualifier("federatedUserDetailsFactory") Function<AuthUserResult, UserDetails> principals) {
         this.mapper = mapper;
         this.provision = provision;
         this.link = link;
         this.users = users;
+        this.success = success;
         this.principals = principals;
     }
 

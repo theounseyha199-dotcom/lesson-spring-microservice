@@ -1,20 +1,36 @@
 package kh.edu.istad.platform.order.domain.entity;
 
-import kh.edu.istad.common.domain.entity.BaseEntity;
+import kh.edu.istad.common.domain.entity.AggregateRoot;
 import kh.edu.istad.common.domain.valueobject.BusinessId;
 
 import java.util.List;
-import java.util.Objects;
 
-public class Business extends BaseEntity<BusinessId> {
-    private  final List<Product> products;
+public class Business extends AggregateRoot<BusinessId> {
+    private final List<Product> products;
     private Boolean active;
 
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
+    public List<Product> getProducts() {
+        return products;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
     private Business(Builder builder) {
-        setId(Objects.requireNonNull(builder.id, "businessId is required"));
-        products = builder.products == null ? List.of() : List.copyOf(builder.products);
+        super.setId(builder.id);
+        products = builder.products;
         active = builder.active;
     }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
 
     public static final class Builder {
         private BusinessId id;
@@ -22,10 +38,6 @@ public class Business extends BaseEntity<BusinessId> {
         private Boolean active;
 
         private Builder() {
-        }
-
-        public static Builder builder() {
-            return new Builder();
         }
 
         public Builder id(BusinessId val) {
