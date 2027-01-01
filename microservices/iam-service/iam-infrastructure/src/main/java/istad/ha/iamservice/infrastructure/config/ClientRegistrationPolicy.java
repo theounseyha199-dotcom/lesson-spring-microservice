@@ -1,16 +1,21 @@
 package istad.ha.iamservice.infrastructure.config;
 
+import java.util.*;
+
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.server.authorization.oidc.OidcClientRegistration;
 import org.springframework.security.oauth2.server.authorization.oidc.authentication.*;
 import org.springframework.security.oauth2.server.authorization.oidc.converter.RegisteredClientOidcClientRegistrationConverter;
-import java.util.*;
 
-/** DCR creates consented OIDC clients, never privileged machine-to-machine clients. */
+/**
+ * DCR creates consented OIDC clients, never privileged machine-to-machine clients.
+ */
 final class ClientRegistrationPolicy {
     private static final Set<String> SCOPES = Set.of("openid", "profile", "email", "phone", "address");
-    private ClientRegistrationPolicy() {}
+
+    private ClientRegistrationPolicy() {
+    }
 
     static void configure(List<AuthenticationProvider> providers) {
         for (var provider : providers) {
@@ -30,6 +35,7 @@ final class ClientRegistrationPolicy {
             }
         }
     }
+
     private static void validate(OidcClientRegistrationAuthenticationContext context) {
         OidcClientRegistration request = context.<OidcClientRegistrationAuthenticationToken>getAuthentication().getClientRegistration();
         if (request == null) throw invalid("invalid_client_metadata");
@@ -47,6 +53,7 @@ final class ClientRegistrationPolicy {
             throw invalid("invalid_client_metadata");
         }
     }
+
     private static OAuth2AuthenticationException invalid(String code) {
         return new OAuth2AuthenticationException(new OAuth2Error(code, "Unsupported OIDC client metadata", null));
     }

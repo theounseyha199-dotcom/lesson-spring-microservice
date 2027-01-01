@@ -20,7 +20,7 @@ server and Order run configurations. Generate a secret once, for example with
 this secret. The authorization server now requires it at startup.
 
 Run `./run-all.sh` from the repository root. This starts the local IAM server
-from `microservices/iam-service`, Customer (8084), Order (9092), the other services,
+from `microservices/iam-service`, Customer (8084), Order (9292), the other services,
 and their dependencies. The script generates a shared secret in
 `.local/runtime.env`; source it when starting IAM or Order from an IDE.
 Do not run a second authorization server on port 9000.
@@ -33,7 +33,7 @@ Consul must advertise a reachable Customer instance for `lb://customer-service`.
 ## Postman → Order
 
 Use a **fresh** token after restarting the authorization server; old tokens do not
-have the new audience. Configure OAuth 2.0 on `GET http://localhost:9092/customers`:
+have the new audience. Configure OAuth 2.0 on `GET http://localhost:9292/customers`:
 
 | Setting | Value |
 | --- | --- |

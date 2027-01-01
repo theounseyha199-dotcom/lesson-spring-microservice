@@ -3,6 +3,7 @@ package kh.edu.istad.platform.order.client.adapter;
 import kh.edu.istad.platform.order.client.dto.PostCustomer;
 import kh.edu.istad.platform.order.client.dto.QueryCustomerResult;
 import kh.edu.istad.platform.order.client.httpclient.CustomerHttpClient;
+import kh.edu.istad.platform.order.domain.port.out.client.CustomerServiceClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -14,8 +15,14 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-public class CustomerServiceClientAdapter {
+public class CustomerServiceClientAdapter implements CustomerServiceClient {
+
     private final CustomerHttpClient customerHttpClient;
+
+    @Override
+    public Flux<QueryCustomerResult> getCustomerNames() {
+        return getAllCustomers();
+    }
 
     public Flux<QueryCustomerResult> getAllCustomers() {
         return customerHttpClient.getAllCustomers().timeout(Duration.ofSeconds(3));

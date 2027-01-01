@@ -1,0 +1,45 @@
+def commonDirectory = buildscript.sourceFile.parentFile
+def localEnvironment = [:]
+def envFile = [new File(commonDirectory, '.env'), new File(commonDirectory.parentFile, '.env')]
+        .find { it.isFile() }
+if (envFile != null) {
+    providers.fileContents(layout.settingsDirectory.file(envFile.absolutePath)).asText.get().eachLine { line ->
+        def assignment = line =~ /^\s*(?:export\s+)?(NEXUS_[A-Z_]+)\s*=\s*(.*?)\s*$/
+        if (assignment.matches()) {
+            def value = assignment.group(2)
+            def quoted = value =~ /^(?:"([^"]*)"|'([^']*)')(?:\s+#.*)?$/
+            localEnvironment[assignment.group(1)] = quoted.matches()
+                    ? (quoted.group(1) ?: quoted.group(2) ?: '')
+                    : value.replaceFirst(/\s+#.*$/, '')
+        }
+    }
+}
+
+def nexusEnvironmentValue = { String key ->
+    providers.environmentVariable(key).orNull ?: localEnvironment[key] ?: null
+}
+gradle.ext.nexusEnvironmentValue = nexusEnvironmentValue
+
+def nexusBaseUrl = providers.gradleProperty('nexus.baseUrl')
+        .getOrElse(nexusEnvironmentValue('NEXUS_BASE_URL') ?: 'http://localhost:8081')
+        .replaceAll('/+$', '')
+def readUser = nexusEnvironmentValue('NEXUS_READ_USER') ?: providers.gradleProperty('nexus.readUser').orNull
+def readPassword = nexusEnvironmentValue('NEXUS_READ_PASSWORD') ?: providers.gradleProperty('nexus.readPassword').orNull
+
+def nexusRepository = { repositories ->
+    repositories.maven {
+        name = 'NexusPublic'
+        url = uri("${nexusBaseUrl}/repository/maven-public/")
+        allowInsecureProtocol = url.scheme == 'http'
+        if (readUser != null) {
+            credentials {
+                username = readUser
+                password = readPassword
+            }
+        }
+    }
+}
+
+nexusRepository(pluginManagement.repositories)
+nexusRepository(dependencyResolutionManagement.repositories)
+dependencyResolutionManagement.repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)

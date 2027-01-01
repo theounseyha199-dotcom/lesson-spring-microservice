@@ -11,7 +11,7 @@ docker compose --env-file .local/runtime.properties -f deployment/postgres/docke
 
 The network-create command is only for a missing network. PostgreSQL is exposed on 9543; MongoDB uses 2026, Consul 8500
 and Vault 8200. Other definitions are in deployment/mongodb, deployment/consul and deployment/vault. See the
-[project guide](../README.md) and [IAM setup](../microservices/iam-service/README.md) for application configuration.
+[project guide](../README.md) and [IAM setup](../README.md#iam-service) for application configuration.
 
 PostgreSQL requires external IAM_DB_PASSWORD instead of a source-code password. For a current database, use its existing
 value; editing the compose environment does not rotate a stored PostgreSQL role password. Initialization scripts run
@@ -21,3 +21,10 @@ change. On deployment, inject IAM_DB_PASSWORD through the environment or a prote
 The workstation's .local/runtime.properties is Git-ignored. Never print a fully expanded compose configuration into
 logs containing credentials. `docker compose ... config --quiet` validates the definition without dumping its values.
 The audit validated the configuration without recreating or restarting the running database container.
+
+## PostgreSQL to MongoDB CDC
+
+See [the CDC guide](cdc/README.md) for the configured Debezium/Kafka Connect pipeline
+from `db_order` to the separate MongoDB database `istad_order_cdc`. It mirrors
+orders, items and addresses as separate collections without changing Java code.
+Start or resume it with `bash deployment/cdc/start.sh` from the repository root.

@@ -1,61 +1,67 @@
 package istad.ha.iamservice.bootstrap;
 
-import istad.ha.iamservice.application.port.*;
-import istad.ha.iamservice.domain.model.*;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Set;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.Instant;
-import java.util.*;
+
+import istad.ha.iamservice.application.port.AssignmentRepository;
+import istad.ha.iamservice.application.port.PermissionRepository;
+import istad.ha.iamservice.application.port.RoleRepository;
+import istad.ha.iamservice.application.port.UserRepository;
+import istad.ha.iamservice.config.BootstrapProperties;
+import istad.ha.iamservice.domain.model.RolePermission;
+import istad.ha.iamservice.domain.model.SystemDefaults;
+import istad.ha.iamservice.domain.model.User;
+import istad.ha.iamservice.domain.model.UserProfile;
+import istad.ha.iamservice.domain.model.UserRole;
 
 @Component
+@RequiredArgsConstructor
 public class InitCore implements ApplicationRunner {
     private final UserRepository users;
     private final RoleRepository roles;
     private final PermissionRepository permissions;
     private final AssignmentRepository assignments;
     private final PasswordEncoder encoder;
-    private final String adminPassword, userPassword, ownerPassword;
-    public InitCore(UserRepository users, RoleRepository roles, PermissionRepository permissions, AssignmentRepository assignments, PasswordEncoder encoder,
-            @org.springframework.beans.factory.annotation.Value("${app.iam.bootstrap-admin-password}") String adminPassword,
-            @org.springframework.beans.factory.annotation.Value("${app.iam.password}") String userPassword,
-            @org.springframework.beans.factory.annotation.Value("${app.iam.bootstrap-owner-password}") String ownerPassword) {
-        this.users = users; this.roles = roles; this.permissions = permissions; this.assignments = assignments; this.encoder = encoder;
-        org.springframework.util.Assert.hasText(adminPassword,"IAM_BOOTSTRAP_ADMIN_PASSWORD is required");
-        org.springframework.util.Assert.hasText(userPassword,"IAM_PASSWORD is required");
-        org.springframework.util.Assert.hasText(ownerPassword,"IAM_BOOTSTRAP_OWNER_PASSWORD is required");
-        this.adminPassword=adminPassword; this.userPassword=userPassword; this.ownerPassword=ownerPassword;
-    }
-    @Override @Transactional
+    private final BootstrapProperties properties;
+    private final Clock clock;
+
+    @Override
+    @Transactional
     public void run(ApplicationArguments args) {
-        Instant now = Instant.now();
-        for (var definition : SystemDefaults.permissions("system", now)) {
+        Instant now = clock.instant();
+        String actor = properties.actor();
+        for (var definition : SystemDefaults.permissions(actor, now)) {
             if (permissions.findByName(definition.name()).isEmpty()) permissions.save(definition);
         }
-        for (var definition : SystemDefaults.roles("system", now)) {
+        for (var definition : SystemDefaults.roles(actor, now)) {
             var role = roles.findByName(definition.name()).orElseGet(() -> roles.save(definition));
             if (!role.assignable()) continue;
             var existing = assignments.findRolePermissions(Set.of(role.id()));
             for (var name : SystemDefaults.permissionNamesFor(role.name())) {
                 var permission = permissions.findByName(name).orElseThrow();
                 if (permission.assignable() && existing.stream().noneMatch(a -> a.permissionId() == permission.id())) {
-                    assignments.save(RolePermission.assign(role, permission, "system", now, null, "System default"));
+                    assignments.save(RolePermission.assign(role, permission, actor, now, null, "System default"));
                 }
             }
         }
-        seedUser("admin", "admin@istad.co", adminPassword, "Admin", "System", List.of("ADMIN"), now);
-        seedUser("user", "user@istad.co", userPassword, "User", "Standard", List.of("USER"), now);
-        seedUser("theounseyha", "theounseyha@istad.co", ownerPassword, "Seyha", "Theoun", List.of("ADMIN", "USER"), now);
+        for (var seed : properties.users()) seedUser(seed, actor, now);
     }
-    private void seedUser(String username, String email, String password, String givenName, String familyName, List<String> roleNames, Instant now) {
-        // Existing users are deliberately not modified or re-granted roles on restart.
-        if (users.usernameExists(username)) return;
-        var user = users.save(User.create(username, email, encoder.encode(password), UserProfile.basic(givenName, familyName, "en"), "system", now));
-        for (var name : roleNames) {
-            var role = roles.findByName(name).orElseThrow();
-            assignments.save(UserRole.assign(user, role, "system", now, null, "Initial user role"));
+
+    private void seedUser(BootstrapProperties.UserSeed seed, String actor, Instant now) {
+        if (users.usernameExists(seed.username())) return;
+        var profile = UserProfile.basic(seed.givenName(), seed.familyName(), "en");
+        var user = users.save(User.create(seed.username(), seed.email(), encoder.encode(seed.password()), profile, actor, now));
+        for (var name : seed.roles()) {
+            var role = roles.findByName(name).orElseThrow(() -> new IllegalStateException("Unknown configured bootstrap role: " + name));
+            assignments.save(UserRole.assign(user, role, actor, now, null, "Initial user role"));
         }
     }
 }

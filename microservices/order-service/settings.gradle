@@ -21,4 +21,5 @@ include 'order-service-domain:order-application-service'
 include 'order-service-restapi'
 include 'order-service-persistence'
 include 'order-service-client'
+include 'order-service-messaging'
 

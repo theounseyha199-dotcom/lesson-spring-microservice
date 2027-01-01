@@ -1,0 +1,38 @@
+plugins {
+    id("maven-publish")
+}
+
+group = 'kh.edu.istad'
+version = providers.gradleProperty('commonVersion').getOrElse('1.0.1')
+
+def nexusBaseUrl = providers.gradleProperty('nexus.baseUrl')
+        .orElse(providers.environmentVariable('NEXUS_BASE_URL'))
+        .getOrElse('http://localhost:8081').replaceAll('/+$', '')
+def nexusRepository = version.toString().endsWith('-SNAPSHOT') ? 'maven-snapshots' : 'maven-releases'
+
+publishing {
+    repositories {
+        maven {
+            name = "Nexus"
+            url = uri(providers.gradleProperty("nexus.url").getOrNull()
+                    ?: System.getenv("NEXUS_URL")
+                    ?: "${nexusBaseUrl}/repository/${nexusRepository}/")
+            allowInsecureProtocol = url.scheme == 'http'
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
+    }
+    publications {
+        gpr(MavenPublication) {
+            from(components.findByName('javaPlatform') ?: components.java)
+            if (components.findByName('java') != null) {
+                versionMapping {
+                    usage('java-api') { fromResolutionOf('runtimeClasspath') }
+                    usage('java-runtime') { fromResolutionResult() }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,140 @@
+{
+  "database": "iam_test_final_1794139718",
+  "cleanup": true,
+  "postgresVersion": "18.4 (Debian 18.4-1.pgdg13+1)",
+  "buildExitCode": 0,
+  "suites": [
+    {
+      "name": "istad.ha.iamservice.ApplicationUseCaseIntegrationTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.AuthorizationServerIntegrationTests",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.BrowserIntegrationTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.FederationIntegrationTests",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.IamServiceApplicationTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.MigrationUpgradeTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.PersistenceIntegrationTests",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.RestApiIntegrationTests",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.infrastructure.config.ClientSeedConfigTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.infrastructure.config.ExternalConfigurationTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.infrastructure.config.SigningKeyConfigTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.domain.AssignmentTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.domain.AuthorityResolverTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.domain.DomainValidationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.domain.IdentityRulesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.domain.RolePermissionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.domain.UserTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "istad.ha.iamservice.application.ApplicationUseCaseTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 187,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

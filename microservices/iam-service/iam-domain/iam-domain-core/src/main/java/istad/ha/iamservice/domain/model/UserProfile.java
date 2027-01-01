@@ -4,11 +4,13 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Locale;
 import java.util.Set;
+
 import istad.ha.iamservice.domain.rule.Checks;
 
 public record UserProfile(String givenName, String familyName, String middleName, String nickname,
-        String gender, LocalDate birthdate, String profileUrl, String pictureUrl, String websiteUrl,
-        String zoneinfo, String locale, String phoneNumber, boolean phoneNumberVerified, Address address) {
+                          String gender, LocalDate birthdate, String profileUrl, String pictureUrl, String websiteUrl,
+                          String zoneinfo, String locale, String phoneNumber, boolean phoneNumberVerified,
+                          Address address) {
     public UserProfile {
         givenName = Checks.text(givenName, "givenName", 100);
         familyName = Checks.text(familyName, "familyName", 100);
@@ -18,7 +20,8 @@ public record UserProfile(String givenName, String familyName, String middleName
             gender = Checks.text(gender, "gender", 20).toLowerCase(Locale.ROOT);
             Checks.require(Set.of("female", "male", "other").contains(gender), "validation", "Invalid gender");
         }
-        profileUrl = Checks.url(profileUrl, "profileUrl"); pictureUrl = Checks.url(pictureUrl, "pictureUrl");
+        profileUrl = Checks.url(profileUrl, "profileUrl");
+        pictureUrl = Checks.url(pictureUrl, "pictureUrl");
         websiteUrl = Checks.url(websiteUrl, "websiteUrl");
         if (zoneinfo != null) {
             zoneinfo = Checks.text(zoneinfo, "zoneinfo", 50);
@@ -32,9 +35,13 @@ public record UserProfile(String givenName, String familyName, String middleName
         }
         Checks.require(phoneNumber != null || !phoneNumberVerified, "validation", "Missing phone cannot be verified");
     }
+
     public static UserProfile basic(String givenName, String familyName, String locale) {
         return new UserProfile(givenName, familyName, null, null, null, null, null, null, null,
                 null, locale, null, false, null);
     }
-    public String name() { return givenName + " " + familyName; }
+
+    public String name() {
+        return givenName + " " + familyName;
+    }
 }

@@ -1,39 +1,38 @@
 package istad.ha.iamservice;
 
-import istad.ha.iamservice.infrastructure.init.InitRegisterClient;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import java.nio.file.Path;
+
+import istad.ha.iamservice.infrastructure.init.InitRegisteredClient;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class IamServiceApplicationTests extends IamIntegrationTestSupport {
-    @Autowired RegisteredClientRepository clients;
-    @Autowired InitRegisterClient initializer;
-    @Autowired PasswordEncoder encoder;
-    @Autowired MockMvc mvc;
-    @org.springframework.boot.test.web.server.LocalServerPort int port;
+    @Autowired
+    RegisteredClientRepository clients;
+    @Autowired
+    InitRegisteredClient initializer;
+    @Autowired
+    PasswordEncoder encoder;
+    @Autowired
+    MockMvc mvc;
+    @org.springframework.boot.test.web.server.LocalServerPort
+    int port;
 
     @Test
-    void loginRendersThroughEmbeddedServerWithoutForwardingToItself() throws Exception {
+    void loginRendersReactSpaThroughEmbeddedServerWithoutForwardingToItself() throws Exception {
         var response = java.net.http.HttpClient.newHttpClient().send(
                 java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + port + "/login"))
                         .GET().build(), java.net.http.HttpResponse.BodyHandlers.ofString());
         assertEquals(200, response.statusCode());
-        assertTrue(response.body().contains("Continue with Telegram"));
-        assertTrue(response.body().contains("Continue with Facebook"));
-        assertTrue(response.body().contains("name=\"_csrf\""));
+        assertTrue(response.body().contains("<div id=\"root\"></div>"));
+        assertTrue(response.body().contains("ISTAD IAM Console"));
     }
 
     @Test
@@ -70,56 +69,43 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
                 .andExpect(jsonPath("$.issuer").value("http://localhost:9000"));
         mvc.perform(get("/login")).andExpect(status().isOk());
         mvc.perform(get("/oauth2/authorize").with(request -> {
-                    request.setServerPort(9000);
-                    return request;
-                })
-                .queryParam("response_type", "code").queryParam("client_id", "oidc-client")
-                .queryParam("redirect_uri", "https://oauth.pstmn.io/v1/browser-callback")
-                .queryParam("scope", "openid profile").queryParam("state", "test-state")
-                .queryParam("code_challenge", "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
-                .queryParam("code_challenge_method", "S256")
-                .accept(org.springframework.http.MediaType.TEXT_HTML))
+                            request.setServerPort(9000);
+                            return request;
+                        })
+                        .queryParam("response_type", "code").queryParam("client_id", "oidc-client")
+                        .queryParam("redirect_uri", "https://oauth.pstmn.io/v1/browser-callback")
+                        .queryParam("scope", "openid profile").queryParam("state", "test-state")
+                        .queryParam("code_challenge", "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+                        .queryParam("code_challenge_method", "S256")
+                        .accept(org.springframework.http.MediaType.TEXT_HTML))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }
+
     @Test
-    void unprovisionedProviderPrincipalsCannotOpenAnInternalProfile() throws Exception {
-        mvc.perform(get("/").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("facebook-user")))
+    void unprovisionedProviderPrincipalsCannotOpenProtectedConsentApi() throws Exception {
+        mvc.perform(get("/web-api/consent")
+                        .param("client_id", "oidc-client").param("scope", "openid").param("state", "s1")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("facebook-user")))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void customLoginRendersWithCsrfAndPublicAssets() throws Exception {
+    void reactSpaLoginAndWebSessionExposeCsrfAndProviders() throws Exception {
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("login"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"_csrf\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Continue with GitHub")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Continue with Telegram")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/oauth2/authorization/telegram\"")));
-        mvc.perform(get("/css/login.css")).andExpect(status().isOk());
-        mvc.perform(get("/js/login.js")).andExpect(status().isOk());
-        mvc.perform(get("/login?error"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Unable to sign in.")));
-        mvc.perform(get("/login?logout"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("You have been signed out successfully.")));
-    }
-
-    @Test
-    void jteLoginUsesContextPathAndOnlyRendersActiveNotices() throws Exception {
-        mvc.perform(get("/iam/login").contextPath("/iam"))
+                .andExpect(forwardedUrl("/index.html"));
+        mvc.perform(get("/web-api/session"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("action=\"/iam/login\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/iam/css/account.css\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/iam/oauth2/authorization/telegram\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Unable to sign in."))))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("You have been signed out successfully."))))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("th:"))));
+                .andExpect(jsonPath("$.authenticated").value(false))
+                .andExpect(jsonPath("$.csrfParameterName").value("_csrf"))
+                .andExpect(jsonPath("$.csrfToken").isNotEmpty())
+                .andExpect(jsonPath("$.providers", org.hamcrest.Matchers.hasItems("google", "github", "facebook", "telegram")));
     }
 
     @Test
     void loginAuthenticatesAndRejectsBadCredentialsAndMissingCsrf() throws Exception {
-        var page = mvc.perform(get("/login")).andReturn();
+        var page = mvc.perform(get("/web-api/session")).andReturn();
         var session = (org.springframework.mock.web.MockHttpSession) page.getRequest().getSession();
         var csrf = (org.springframework.security.web.csrf.CsrfToken) page.getRequest().getAttribute("_csrf");
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/login")
@@ -129,7 +115,7 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/login")
                         .session(session).param(csrf.getParameterName(), csrf.getToken())
                         .param("username", "user").param("password", "password"))
-                .andExpect(redirectedUrl("/"));
+                .andExpect(redirectedUrl("/account/profile"));
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/login")
                         .param("username", "user").param("password", "password"))
                 .andExpect(status().isForbidden());
@@ -146,7 +132,7 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
         assertEquals("/dialog/oauth", location.getPath());
         assertEquals("test-facebook", params.getFirst("client_id"));
         assertEquals("code", params.getFirst("response_type"));
-        assertEquals("https://lagging-grouped-bobsled.ngrok-free.dev/login/oauth2/code/facebook",
+        assertEquals("http://localhost/login/oauth2/code/facebook",
                 params.getFirst("redirect_uri"));
         assertNotNull(params.getFirst("state"));
         assertTrue(params.getFirst("scope").contains("public_profile"));
@@ -165,7 +151,7 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
                 .andExpect(header().string("Location", org.hamcrest.Matchers.containsString("client_id=test-telegram")))
                 .andExpect(header().string("Location", org.hamcrest.Matchers.containsString("code_challenge=")))
                 .andExpect(header().string("Location", org.hamcrest.Matchers.containsString("code_challenge_method=S256")))
-                .andExpect(header().string("Location", org.hamcrest.Matchers.containsString("redirect_uri=https://lagging-grouped-bobsled.ngrok-free.dev/login/oauth2/code/telegram")))
+                .andExpect(header().string("Location", org.hamcrest.Matchers.containsString("redirect_uri=http://localhost/login/oauth2/code/telegram")))
                 .andExpect(header().string("Location", org.hamcrest.Matchers.containsString("state=")));
         mvc.perform(get("/login/oauth2/code/telegram").param("error", "access_denied"))
                 .andExpect(redirectedUrl("/login?oauth2error"));
@@ -182,23 +168,24 @@ class IamServiceApplicationTests extends IamIntegrationTestSupport {
         mvc.perform(get("/login/oauth2/code/github").param("error", "access_denied"))
                 .andExpect(redirectedUrl("/login?oauth2error"));
         mvc.perform(get("/login?oauth2error"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Provider sign-in could not be completed.")));
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/index.html"));
     }
 
     @Test
     void trustedProxyHttpsProducesHttpsProviderCallbacksAndLocalHttpStillWorks() throws Exception {
-        var http=java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NEVER).build();
-        for (String provider : java.util.List.of("google","github")) {
-            var forwarded=java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:"+port+"/oauth2/authorization/"+provider))
-                    .header("X-Forwarded-Proto","https").header("X-Forwarded-Host","public-iam.example.com")
-                    .header("X-Forwarded-Port","443").header("X-Forwarded-For","198.51.100.40").GET().build();
-            var response=http.send(forwarded,java.net.http.HttpResponse.BodyHandlers.discarding());
-            assertEquals(302,response.statusCode());
-            String location=java.net.URLDecoder.decode(response.headers().firstValue("Location").orElseThrow(),java.nio.charset.StandardCharsets.UTF_8);
-            assertTrue(location.contains("redirect_uri=https://public-iam.example.com/login/oauth2/code/"+provider),location);
-            var direct=http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:"+port+"/oauth2/authorization/"+provider)).GET().build(),java.net.http.HttpResponse.BodyHandlers.discarding());
-            String directLocation=java.net.URLDecoder.decode(direct.headers().firstValue("Location").orElseThrow(),java.nio.charset.StandardCharsets.UTF_8);
-            assertTrue(directLocation.contains("redirect_uri=http://localhost:"+port+"/login/oauth2/code/"+provider),directLocation);
+        var http = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NEVER).build();
+        for (String provider : java.util.List.of("google", "github")) {
+            var forwarded = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + port + "/oauth2/authorization/" + provider))
+                    .header("X-Forwarded-Proto", "https").header("X-Forwarded-Host", "public-iam.example.com")
+                    .header("X-Forwarded-Port", "443").header("X-Forwarded-For", "198.51.100.40").GET().build();
+            var response = http.send(forwarded, java.net.http.HttpResponse.BodyHandlers.discarding());
+            assertEquals(302, response.statusCode());
+            String location = java.net.URLDecoder.decode(response.headers().firstValue("Location").orElseThrow(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(location.contains("redirect_uri=https://public-iam.example.com/login/oauth2/code/" + provider), location);
+            var direct = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + port + "/oauth2/authorization/" + provider)).GET().build(), java.net.http.HttpResponse.BodyHandlers.discarding());
+            String directLocation = java.net.URLDecoder.decode(direct.headers().firstValue("Location").orElseThrow(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(directLocation.contains("redirect_uri=http://localhost:" + port + "/login/oauth2/code/" + provider), directLocation);
         }
     }
 

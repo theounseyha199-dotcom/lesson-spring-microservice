@@ -7,3 +7,5 @@ includeBuild 'payment-service'
 includeBuild 'gateway-server'
 
 includeBuild 'iam-service'
+includeBuild 'notification-service'
+includeBuild 'email-service'

@@ -1,33 +1,79 @@
 server:
   port: 9999
+  reactive:
+    session:
+      cookie:
+        name: GATEWAY_SESSION
 
 spring:
   application:
     name: gateway-server
   cloud:
     consul:
-      host: ${CONSUL_HOST:localhost}
-      port: ${CONSUL_PORT:8500}
+      host: localhost
+      port: 8500
       discovery:
         prefer-ip-address: true
         health-check-path: /actuator/health
-        health-check-url: ${GATEWAY_HEALTH_CHECK_URL:http://host.docker.internal:${server.port}/actuator/health}
+        health-check-url: http://host.docker.internal:9999/actuator/health
         health-check-interval: 15s
 
     gateway:
       server:
         webflux:
+          trusted-proxies: "127\\.0\\.0\\.1|0:0:0:0:0:0:0:1|::1"
           discovery:
             locator:
               enabled: true
               lower-case-service-id: true
 
           routes:
+            - id: order-api-docs
+              order: -100
+              uri: lb://order-service
+              predicates:
+                - Path=/order-service/v3/api-docs,/order-service/v3/api-docs/**
+              filters:
+                - PreserveHostHeader
+                - StripPrefix=1
+            - id: business-api-docs
+              order: -100
+              uri: lb://business-service
+              predicates:
+                - Path=/business-service/v3/api-docs,/business-service/v3/api-docs/**
+              filters:
+                - PreserveHostHeader
+                - StripPrefix=1
+            - id: business-demo-service
+              uri: lb://business-service
+              predicates:
+                - Path=/api/demo,/api/demo/**
+            - id: checkout
+              uri: lb://order-service
+              predicates:
+                - Path=/api/checkout
+              filters:
+                - RemoveRequestHeader=Cookie
+            - id: payment-query
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/payments/*,/api/payments/*/qr,/api/payments/*/status,/api/payments/*/cancel
+              filters:
+                - RemoveRequestHeader=Cookie
+            - id: order-demo-service
+              uri: lb://order-service
+              predicates:
+                - Path=/api/order,/api/order/**
+              filters:
+                - TokenRelay=
+                - RemoveRequestHeader=Cookie
             - id: my-order-service
               uri: lb://order-service
               predicates:
                 - Path=/my-orders/**
               filters:
+                - TokenRelay=
+                - RemoveRequestHeader=Cookie
                 - RewritePath=/my-orders/?(?<segment>.*), /$\{segment}
             - id: jsonplaceholder-service
               uri: https://jsonplaceholder.typicode.com
@@ -35,19 +81,62 @@ spring:
                - Path=/jph/**
               filters:
                - RewritePath=/jph/?(?<segment>.*), /$\{segment}
-            - id: frontend-service
-              uri: ${FRONTEND_URL:http://localhost:3000}
-              order: 1000
-              predicates:
-                - Path=/**
-
+#            - id: frontend-service
+#              uri: http://localhost:3000
+#              order: 1000
+#              predicates:
+#                - Path=/**
+          default-filters:
+            - SaveSession
+            - TokenRelay=
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000
+          jwk-set-uri: http://localhost:9000/oauth2/jwks
+      client:
+        provider:
+          iam-service:
+            authorization-uri: http://localhost:9000/oauth2/authorize
+            token-uri: http://localhost:9000/oauth2/token
+            jwk-set-uri: http://localhost:9000/oauth2/jwks
+            user-info-uri: http://localhost:9000/userinfo
+            user-name-attribute: sub
+        registration:
+          front-bff-client:
+            provider: iam-service
+            client-id: front-bff-client
+            client-secret: dev-bff-secret-change-me
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope:
+              - openid
+              - profile
+              - api.read
+              - api.write
   profiles:
     active: dev
 management:
   endpoints:
     web:
       exposure:
-        include: health , gateway, info
+        include: health, gateway, info
   endpoint:
     gateway:
       access: read_only
+
+
+scalar:
+  enabled: true
+  path: /scalar
+
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Order Service
+        url: /order-service/v3/api-docs
+      - name: Business Service
+        url: /business-service/v3/api-docs

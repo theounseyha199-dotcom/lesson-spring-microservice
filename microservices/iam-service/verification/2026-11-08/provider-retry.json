@@ -1,0 +1,14 @@
+[
+  {
+    "provider": "github",
+    "accountLogin": "pending account owner",
+    "signInFormLoaded": false,
+    "error": "Error"
+  },
+  {
+    "origin": "https://lagging-grouped-bobsled.ngrok-free.dev",
+    "provider": "google",
+    "accountLogin": "pending account owner",
+    "loginStatus": 404
+  }
+]

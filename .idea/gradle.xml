@@ -19,6 +19,20 @@
                   <project path="$PROJECT_DIR$/istad-common/istad-common-restapi" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-swagger" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-webflux" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-platform" />
+                </projects>
+              </build>
+              <build path="$PROJECT_DIR$/istad-common/build-logic" name="istad-common-build-logic">
+                <projects>
+                  <project path="$PROJECT_DIR$/istad-common/build-logic" />
+                </projects>
+              </build>
+              <build path="$PROJECT_DIR$/istad-common-kafka" name="istad-common-kafka">
+                <projects>
+                  <project path="$PROJECT_DIR$/istad-common-kafka" />
+                  <project path="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-consumer" />
+                  <project path="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-model" />
+                  <project path="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-producer" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/microservices" name="microservices">
@@ -44,9 +58,13 @@
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-domain/customer-application-service" />
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-domain/customer-domain-core" />
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-main" />
-                  <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-message" />
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-persistence" />
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-restapi" />
+                </projects>
+              </build>
+              <build path="$PROJECT_DIR$/microservices/email-service" name="email-service">
+                <projects>
+                  <project path="$PROJECT_DIR$/microservices/email-service" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/microservices/gateway-server" name="gateway-server">
@@ -67,6 +85,11 @@
                   <project path="$PROJECT_DIR$/microservices/iam-service/iam-web" />
                 </projects>
               </build>
+              <build path="$PROJECT_DIR$/microservices/notification-service" name="notification-service">
+                <projects>
+                  <project path="$PROJECT_DIR$/microservices/notification-service" />
+                </projects>
+              </build>
               <build path="$PROJECT_DIR$/microservices/order-service" name="order-service">
                 <projects>
                   <project path="$PROJECT_DIR$/microservices/order-service" />
@@ -75,6 +98,7 @@
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-application-service" />
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-domain-core" />
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-main" />
+                  <project path="$PROJECT_DIR$/microservices/order-service/order-service-messaging" />
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-persistence" />
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-restapi" />
                 </projects>
@@ -82,6 +106,7 @@
               <build path="$PROJECT_DIR$/microservices/payment-service" name="payment-service">
                 <projects>
                   <project path="$PROJECT_DIR$/microservices/payment-service" />
+                  <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-client" />
                   <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-domain" />
                   <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-domain/payment-application-service" />
                   <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-domain/payment-domain-core" />
@@ -98,15 +123,17 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/build-logic" />
-            <option value="$PROJECT_DIR$/deployment" />
-            <option value="$PROJECT_DIR$/deployment/mongo" />
-            <option value="$PROJECT_DIR$/deployment/postgres" />
-            <option value="$PROJECT_DIR$/deployment/postgres/init_db" />
             <option value="$PROJECT_DIR$/istad-common" />
+            <option value="$PROJECT_DIR$/istad-common-kafka" />
+            <option value="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-consumer" />
+            <option value="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-model" />
+            <option value="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-producer" />
+            <option value="$PROJECT_DIR$/istad-common/build-logic" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-domain" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-restapi" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-swagger" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-webflux" />
+            <option value="$PROJECT_DIR$/istad-common/istad-platform" />
             <option value="$PROJECT_DIR$/microservices" />
             <option value="$PROJECT_DIR$/microservices/business-service" />
             <option value="$PROJECT_DIR$/microservices/business-service/business-service-domain" />
@@ -120,9 +147,9 @@
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-domain/customer-application-service" />
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-domain/customer-domain-core" />
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-main" />
-            <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-message" />
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-persistence" />
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-restapi" />
+            <option value="$PROJECT_DIR$/microservices/email-service" />
             <option value="$PROJECT_DIR$/microservices/gateway-server" />
             <option value="$PROJECT_DIR$/microservices/iam-service" />
             <option value="$PROJECT_DIR$/microservices/iam-service/iam-domain" />
@@ -133,15 +160,18 @@
             <option value="$PROJECT_DIR$/microservices/iam-service/iam-persistence" />
             <option value="$PROJECT_DIR$/microservices/iam-service/iam-rest-api" />
             <option value="$PROJECT_DIR$/microservices/iam-service/iam-web" />
+            <option value="$PROJECT_DIR$/microservices/notification-service" />
             <option value="$PROJECT_DIR$/microservices/order-service" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-client" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-domain" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-application-service" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-domain-core" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-main" />
+            <option value="$PROJECT_DIR$/microservices/order-service/order-service-messaging" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-persistence" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-restapi" />
             <option value="$PROJECT_DIR$/microservices/payment-service" />
+            <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-client" />
             <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-domain" />
             <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-domain/payment-application-service" />
             <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-domain/payment-domain-core" />
@@ -161,14 +191,26 @@
                   <project path="$PROJECT_DIR$/build-logic" />
                 </projects>
               </build>
+              <build path="$PROJECT_DIR$/istad-common-kafka" name="istad-common-kafka">
+                <projects>
+                  <project path="$PROJECT_DIR$/istad-common-kafka" />
+                  <project path="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-consumer" />
+                  <project path="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-model" />
+                  <project path="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-producer" />
+                </projects>
+              </build>
             </builds>
           </compositeBuild>
         </compositeConfiguration>
-        <option name="externalProjectPath" value="$PROJECT_DIR$/microservices/gateway-server" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/microservices/email-service" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/build-logic" />
-            <option value="$PROJECT_DIR$/microservices/gateway-server" />
+            <option value="$PROJECT_DIR$/istad-common-kafka" />
+            <option value="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-consumer" />
+            <option value="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-model" />
+            <option value="$PROJECT_DIR$/istad-common-kafka/istad-common-kafka-producer" />
+            <option value="$PROJECT_DIR$/microservices/email-service" />
           </set>
         </option>
       </GradleProjectSettings>

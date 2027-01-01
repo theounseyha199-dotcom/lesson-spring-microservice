@@ -1,0 +1,13 @@
+services:
+  nexus:
+    image: sonatype/nexus3:latest
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    volumes:
+      - nexus-data:/nexus-data
+    stop_grace_period: 120s
+
+volumes:
+  nexus-data:
+    name: nexus-data

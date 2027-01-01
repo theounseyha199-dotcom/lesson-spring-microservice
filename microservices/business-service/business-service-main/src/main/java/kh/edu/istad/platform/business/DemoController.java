@@ -1,17 +1,20 @@
 package kh.edu.istad.platform.business;
 
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Flux;
+
+import java.util.Map;
+import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/businesses/demo")
+@RequestMapping("/api/demo")
 public class DemoController {
-
     @GetMapping
-    public Flux<String> demo() {
-        return Flux.just("Hello", "World", "From", "Business", "Service");
+    Map<String, Object> getBusinessById(@AuthenticationPrincipal Jwt jwt) {
+        return Map.of("businessId", UUID.randomUUID().toString(),
+                "accessToken", jwt.getTokenValue());
     }
 }

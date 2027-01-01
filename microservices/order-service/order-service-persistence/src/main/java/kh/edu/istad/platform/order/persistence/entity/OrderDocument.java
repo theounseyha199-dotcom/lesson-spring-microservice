@@ -26,6 +26,8 @@ public class OrderDocument {
 
     private String status;
 
+    private String paymentId;
+
     private Instant createdAt;
 
     private List<OrderItemDocument> items = new ArrayList<>();
@@ -50,6 +52,7 @@ public class OrderDocument {
     public String getDeliveryAddress() { return deliveryAddress; }
     public BigDecimal getTotal() { return total; }
     public String getStatus() { return status; }
+    public String getPaymentId() { return paymentId; }
     public Instant getCreatedAt() { return createdAt; }
     public List<OrderItemDocument> getItems() { return items; }
 }

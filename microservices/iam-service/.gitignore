@@ -2,3 +2,7 @@
 .env
 build/
 .gradle/
+# Local Markdown documentation
+*.md
+
+__pycache__/

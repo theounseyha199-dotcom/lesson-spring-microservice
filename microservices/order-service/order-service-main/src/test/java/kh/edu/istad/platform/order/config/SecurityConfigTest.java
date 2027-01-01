@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class SecurityConfigTest {
     @Test
-    void allowsDemoAndHealthButProtectsOtherEndpoints() throws Exception {
+    void allowsHealthAndRequiresAuthenticationForApplicationEndpoints() throws Exception {
         try (var context = new AnnotationConfigWebApplicationContext()) {
             context.setServletContext(new MockServletContext());
             context.register(TestApplication.class);
@@ -33,10 +33,10 @@ class SecurityConfigTest {
             mvc.perform(get("/customers").header("Authorization", "Bearer valid-token"))
                     .andExpect(status().isOk());
             mvc.perform(post("/customers").header("Authorization", "Bearer valid-token"))
-                    .andExpect(status().isForbidden());
+                    .andExpect(status().isMethodNotAllowed());
             mvc.perform(get("/customers").header("Authorization", "Bearer customer-token"))
-                    .andExpect(status().isForbidden());
-            mvc.perform(get("/api/webflux")).andExpect(status().isOk());
+                    .andExpect(status().isOk());
+            mvc.perform(get("/api/webflux")).andExpect(status().isUnauthorized());
             mvc.perform(get("/actuator/health")).andExpect(status().isOk());
             mvc.perform(get("/api/webflux/consul/config")).andExpect(status().isUnauthorized());
             mvc.perform(get("/api/checkout")).andExpect(status().isUnauthorized());

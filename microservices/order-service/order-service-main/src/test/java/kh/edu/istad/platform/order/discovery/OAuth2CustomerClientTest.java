@@ -73,7 +73,7 @@ class OAuth2CustomerClientTest {
                 .encodeToString("test-client:test-secret".getBytes(StandardCharsets.UTF_8)));
         assertThat(tokenBody).contains("grant_type=client_credentials", "scope=customers.read");
 
-        var request = new PaymentRequest(ID, ID, new BigDecimal("12.50"));
+        var request = new PaymentRequest(ID, ID, new BigDecimal("12.50"), "test-user");
         var payment = paymentClient.createPayment(request);
         assertThat(payment.orderId()).isEqualTo(ID);
         assertThat(payment.status()).isEqualTo("PENDING");

@@ -1,0 +1,9 @@
+{
+  "localOrigin": "http://localhost:9000",
+  "localLoginReachable": true,
+  "listenerPresent": true,
+  "configuredPublicOrigin": "https://lagging-grouped-bobsled.ngrok-free.dev",
+  "publicLoginStatus": 404,
+  "note": "The local instance was stopped at the final check, then launched using the existing IntelliJ IamServiceApplication configuration. Login returned HTTP 200. Automated mutation checks used only disposable databases.",
+  "localLoginStatus": 200
+}

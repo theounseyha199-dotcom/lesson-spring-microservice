@@ -1,6 +1,17 @@
 server:
   port: ${PAYMENT_PORT:8083}
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH_ISSUER:http://localhost:9000}
+          audiences: payment-service
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092,localhost:29094,localhost:29096}
   application:
     name: payment-service
   cloud:
@@ -20,3 +31,10 @@ management:
     web:
       exposure:
         include: health,info
+
+bakong:
+  base-url: ${BAKONG_BASE_URL:http://127.0.0.1:8000}
+  account: ${BAKONG_ACCOUNT_ID:theoun_seyha@bkrt}
+  currency: ${BAKONG_CURRENCY:USD}
+  poll-ms: ${BAKONG_POLL_MS:5000}
+  order-client: order-payment

@@ -1,0 +1,4 @@
+plugins { id 'spring-common-conventions' }
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-restclient'
+}

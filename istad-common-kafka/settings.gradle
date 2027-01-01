@@ -1,0 +1,26 @@
+pluginManagement {
+    includeBuild('../build-logic')
+
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+
+    versionCatalogs {
+        libs {
+            from(files('../gradle/libs.versions.toml'))
+        }
+    }
+}
+
+rootProject.name = 'istad-common-kafka'
+
+include 'istad-common-kafka-model'
+include 'istad-common-kafka-producer'
+include 'istad-common-kafka-consumer'

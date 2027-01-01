@@ -9,6 +9,6 @@ public class CreatePaymentUseCase {
     public CreatePaymentUseCase(PaymentRepository repository) { this.repository = repository; }
     public Payment execute(CreatePaymentCommand command) {
         if (command == null) throw new IllegalArgumentException("Payment request is required");
-        return repository.save(Payment.create(command.orderId(), command.customerId(), command.amount()));
+        return repository.save(Payment.create(command.orderId(), command.customerId(), command.amount()), command.owner());
     }
 }

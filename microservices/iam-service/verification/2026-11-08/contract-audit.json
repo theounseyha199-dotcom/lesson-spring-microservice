@@ -1,0 +1,104 @@
+{
+  "checks": {
+    "rest_postman_coverage": {
+      "passed": true,
+      "detail": {
+        "required": 39,
+        "covered": 39,
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "section_c_use_cases": {
+      "passed": true,
+      "detail": {
+        "required": 39,
+        "implemented": 42,
+        "missing": []
+      }
+    },
+    "postman_exports_no_secrets": {
+      "passed": true,
+      "detail": {
+        "nonemptySecretKeys": []
+      }
+    },
+    "postman_variable_contract": {
+      "passed": true,
+      "detail": {
+        "undefined": []
+      }
+    },
+    "external_runtime_secrets": {
+      "passed": false,
+      "detail": {
+        "literalSecretConfigLines": [
+          11,
+          19,
+          28,
+          37,
+          60,
+          78,
+          80,
+          81,
+          82,
+          83,
+          84,
+          97,
+          103,
+          109
+        ],
+        "literalJavaCredentialFiles": [],
+        "note": "Direct YAML credentials are an explicit owner-requested learning exception to the assignment."
+      }
+    },
+    "no_automatic_local_imports": {
+      "passed": true,
+      "detail": {
+        "localPropertyImports": false
+      }
+    },
+    "social_login_adapter_location": {
+      "passed": true,
+      "detail": {
+        "expectedModule": "iam-infrastructure"
+      }
+    },
+    "locale_bundle_parity": {
+      "passed": true,
+      "detail": {
+        "english": 133,
+        "khmer": 133
+      }
+    },
+    "section_f_templates": {
+      "passed": true,
+      "detail": {
+        "templates": [
+          "login",
+          "register",
+          "consent",
+          "index",
+          "profile-edit",
+          "change-password",
+          "linked-accounts",
+          "connected-apps"
+        ]
+      }
+    },
+    "framework_free_inner_layers": {
+      "passed": true,
+      "detail": {
+        "violations": []
+      }
+    },
+    "legacy_migrations_preserved": {
+      "passed": true,
+      "detail": {
+        "changed": []
+      }
+    }
+  },
+  "passed": false,
+  "note": "Static contract evidence only; execute Gradle, database, Postman and browser checks separately. Live provider-account acceptance is manual."
+}
